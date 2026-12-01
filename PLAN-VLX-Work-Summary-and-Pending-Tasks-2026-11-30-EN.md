@@ -406,7 +406,70 @@ _Why: no keyword of its own ("field service inspection software" is 10/mo). Ever
   - Add one contextual link with a descriptive anchor in the first third of the copy.
   - Do this together with the content clean-up, so retired posts are not linked.
 
-### 2.6 Other pending items
+### 2.6 Content clean-up after the November 2026 core update
+
+_Why: the update hit on Nov 13–14, 2026, and every non-brand page roughly doubled its position with no recovery so far. For example, "digital inspection software" went from 24 to 63 and "inspection management software" from 36 to 77. The code changes shipped in that period are not the cause. The most likely cause is a site-wide quality signal: of the 252 URLs in the sitemap, only about 25 are commercial, and much of the editorial content is about topics outside VLX's business._
+
+- [ ] **Review the ~120 editorial URLs** (blog, checklists, use cases, forms, reports) and decide for each one whether to keep, improve, merge or retire it (301 or noindex).
+  - Start with off-topic content: pools, termites, HR, house renting, cleaning services, hotels, senior safety, QAPI/healthcare…
+  - Use the "Reoptimize" tab of the Ranki + GSC keyword sheet as the starting point for traffic and positions per post.
+  - Don't add internal links to anything that will be retired (see §2.5).
+
+### 2.7 Blog technical fixes
+
+- [ ] **Fix the frozen blog pagination and sitemap.**
+  - `/blog/` is rendered on every request, but `/blog/page-2/` … `/blog/page-11/` and the category pages are prerendered at build time. `revalidatePostPaths` in `src/lib/revalidate.ts` doesn't revalidate those routes. Every new post pushes one post off page 1, and that post then disappears from the listing.
+  - Today 2 posts are only reachable through their category: `/blog/ai-inspection-reporting-software/` and `/blog/best-digital-audit-software-for-inspections-audits/`.
+  - `sitemap.xml` is also stale (last `lastmod` Nov 19): it is missing `/blog/homegauge-software-alternative/` and `/use-case/health-inspection-software-mock-restaurant-inspections/`.
+  - Fix: revalidate `/blog/page/[page]`, `/blog/category/[slug]/page/[page]` and the sitemap on every post write, or render those routes dynamically like `/blog/`. Then confirm on production after the next publish.
+- [ ] **Make `/checklists/` link to every checklist.** The page doesn't link to any of the 34 checklists today. They are only reachable through the noindexed blog pagination, sometimes 6–10 clicks deep. Add a listing with an industry filter.
+- [ ] **Recategorize the blog around the service lines.**
+  - Today there are 3 live categories: Industry Trends (56 posts, a catch-all), Perspectives (8, all company news) and Use Cases (11). Another 10 `/blog/` posts have no category, including the Spectora, HomeGauge and VLX Home launch posts. Checklists, forms and reports aren't categorized at all.
+  - Proposed categories: Home Inspection · Quality & Manufacturing · Safety & Compliance (EHS) · Financial & Fraud Prevention · Fleet & Logistics · Comparisons · Company News. Each category should link to its service page.
+  - Create the categories in Payload and add the slugs to `LIVE_CATEGORY_SLUGS` in `src/lib/blog-categories.ts`.
+  - Do this together with the clean-up in §2.6: off-topic posts get retired, not recategorized.
+- [ ] **Merge the two "7 modern inspection methods" posts.** `/blog/7-modern-inspection-methods/` and `/blog/7-modern-inspection-methods-that-boost-efficiency-save-costs/` are both live (200) and split citations, including on Copilot. Keep the stronger one and 301 the other.
+
+### 2.8 Bing Webmaster Tools and `llms.txt` clean-up
+
+- [ ] Remove the old WordPress sitemaps (`video-sitemap.xml`, `category-sitemap.xml`, `page-sitemap.xml`; they return 308) and the `www` sitemap from Bing Webmaster Tools. Keep only `https://vlx.ai/sitemap.xml`.
+- [ ] Keep `app.dev.vlx.ai` and `app.qa.vlx.ai` out of search engine indexes. Both show up in Bing's Site Explorer without noindex. Add `X-Robots-Tag: noindex` or a blocking `robots.txt` on those hosts, coordinated with the app team.
+- [ ] Update `llms.txt`:
+  - Change the VLX Home link from `/vlx-home/` (redirect) to `/home-inspection-software/`.
+  - Review the "Currently in Early Access; pricing is discussed directly rather than published" line against the current VLX Home pricing.
+  - `/llms.txt` is one of the most-cited URLs on Copilot (432 citations in 3 months).
+
+### 2.9 Other technical fixes
+
+- [ ] **Add schema to `/pricing/`.** It still has no `SoftwareApplication` or `AggregateOffer` (confirmed live on 2026-12-01; task O6 of the Oct 2026 deep audit). Reuse the main product entity (`@id: https://vlx.ai/#software`) with an `AggregateOffer` built from the published plans. These plans are also the `offers` source for the service pages in §2.4.
+- [ ] **Finish the `help.vlx.ai` → `/help/` migration.** The redirects are live and verified (57/57 OK as of 2026-11-20). Still pending:
+  - Move `/whats-new/` content into the CMS.
+  - Decide what happens with `status.vlx.ai`.
+  - Update the links inside the app that still point to `help.vlx.ai`.
+
+### 2.10 Planned blog content
+
+- [ ] **Publish the 5 rewritten posts delivered on 2026-09-25** (6 articles).
+  - The posts: Pre-drywall inspection checklist, Fire safety inspections, Home safety (general + seniors, as two pieces), Mold inspection checklist, Termite inspection (full rewrite).
+  - Confirm which ones are already live in the CMS, and publish the rest in the agreed order: Pre-drywall → Fire safety → Home safety → Mold → Termite.
+  - Before publishing any of them, check it against the clean-up decisions in §2.6.
+- [ ] **Quality blog cluster.** Source: [AUDIT-VLX-Quality-Blog-Cluster-2026-10-01.md](https://github.com/vlx-seo/vlx-seo-plan/blob/main/AUDIT-VLX-Quality-Blog-Cluster-2026-10-01.md).
+  - Decide whether posts #2 and #3 are consolidated or differentiated (today they cannibalize each other and their titles are swapped).
+  - Add `FAQPage` schema to the posts that already have a FAQ.
+  - Replace the internal links to legacy URLs that 301.
+  - Add internal links inside the cluster and to `/quality/`.
+  - Add content images.
+- [ ] **Inventory / collateral blog cluster.** Source: [AUDIT-VLX-Inventory-Collateral-Blog-Cluster-2026-10-01.md](https://github.com/vlx-seo/vlx-seo-plan/blob/main/AUDIT-VLX-Inventory-Collateral-Blog-Cluster-2026-10-01.md).
+  - Rebuild P5 (currently a stub) and build P6 as the pillar, with a table of contents and links.
+  - Expand P1 and P4.
+  - Add internal links across the cluster, images with alt text, and FAQ with schema. Fix the redirect hops.
+  - Decide whether the counting topics move to a dedicated COUNTiT page.
+- [ ] **Keyword sheet backlog** (Ranki + GSC sheet in Drive).
+  - "Reoptimize" tab: 88 existing posts flagged for optimization (re-point commercial → informational, quick wins at pos. 11–20, expand, merge duplicates, etc.).
+  - "New posts" tab: the new-topic proposals.
+  - Prioritize both lists after the §2.6 clean-up, so effort only goes to posts that stay.
+
+### 2.11 Other pending items
 
 - [ ] **Long-tail keyword research for AI:** find the conversational, question-style queries people use in AI search.
 - [ ] **KPI redefinition:** update the project KPIs to match the current priorities: AI visibility, comparison content and service-page consolidation.
