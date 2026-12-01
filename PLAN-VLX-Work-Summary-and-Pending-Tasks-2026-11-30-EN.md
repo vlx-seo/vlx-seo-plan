@@ -163,6 +163,33 @@ _Source: service-page audits of 2026-11-30 / 2026-12-01 (GSC, GA4, Bing Webmaste
 - [ ] Give each industry page at least **two sections that only make sense for that industry**: regulations, asset types, real workflows, and a customer case with figures. Vary the H2 titles and section order between pages. This is the main defence before the December 2026 core update.
 - [ ] Add one confirmed customer case per industry page where one exists. Never publish unconfirmed figures.
 
+#### Cross-page: `SoftwareApplication` schema on every service page (except the hub)
+
+The hub `/digital-inspections-software/` already holds the main product entity (`@id: https://vlx.ai/#software`) and keeps it unchanged. Every other service page gets its own `SoftwareApplication` node that points back to that main entity. Today only VLX Home, KYPiT and COUNTiT have one, and none of the three has `offers`. The industry pages only have `Service`.
+
+- [ ] Use this template on each page and fill in the per-page values listed in the sections below. Keep the existing `Service` node, and change its `isRelatedTo` to the new page node.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://vlx.ai/digital-inspections-software/{slug}/#software",
+  "name": "VLX {Industry} Inspection Software",
+  "applicationCategory": "BusinessApplication",
+  "applicationSubCategory": "{main keyword of the page}",
+  "operatingSystem": "Web, iOS, Android",
+  "url": "https://vlx.ai/digital-inspections-software/{slug}/",
+  "description": "{page meta description}",
+  "featureList": ["{3-6 features shown on the page}"],
+  "offers": { "@type": "Offer", "price": "{lowest paid plan from /pricing/}", "priceCurrency": "USD", "url": "https://vlx.ai/pricing/" },
+  "provider": { "@id": "https://vlx.ai/#organization" },
+  "isPartOf": { "@id": "https://vlx.ai/#software" }
+}
+```
+
+- [ ] Add `aggregateRating` only if real reviews are shown on the same page. Never copy them from Capterra or invent them. Without `offers` plus ratings or reviews, Google won't show the software rich result, but the schema still helps entity understanding and AI answers.
+- [ ] Validate every page with the Rich Results Test and the Schema Markup Validator, then check GSC > Enhancements after deploy.
+
 #### `/home-inspection-software/` ↔ `/home-inspectors/` (P0)
 
 _Why: "home inspection software" (1,300/mo, KD 21) is the highest-volume keyword on the site, but Google ranks `/home-inspectors/` for it (pos. 66) and not the VLX Home page. Over 16 months the VLX Home page had 86 US impressions; `/home-inspectors/` had 722 and 5 clicks. "home inspector software" is also 1,300/mo (KD 27)._
@@ -174,6 +201,7 @@ _Why: "home inspection software" (1,300/mo, KD 21) is the highest-volume keyword
 - [ ] After the merge, add "home inspector software" to one H2 and the FAQ of `/home-inspection-software/`, so it captures both 1,300/mo keywords.
 - [ ] Remove "virtual / remote / video inspection software" wording from both pages. Today they rank for those queries (pos. 48–89), which belong to `/virtual/`.
 - [ ] Make the Spectora, HomeGauge and AI home inspection posts link to `/home-inspection-software/` in their first paragraph, with "home inspection software" as the anchor.
+- [ ] **Schema:** `/home-inspection-software/` already has `SoftwareApplication` ("VLX Home"); complete it with `offers` (VLX Home pricing), `featureList` and `applicationSubCategory: "Home inspection software"`. Not needed on `/home-inspectors/`, because it will be 301-redirected.
 
 #### `/digital-inspections-software/field-operations/` (P0)
 
@@ -182,6 +210,7 @@ _Why: the only page that did not drop with the update (pos. 9.1 → 8.1). "field
 - [ ] Change the title and H1 to target `Field Inspection App & Software` (keyword at the start).
 - [ ] Add "field inspection app" to one H2, the intro and the FAQ.
 - [ ] Use this page as the target for "inspection app" queries. The hub links to it with that anchor.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Field Inspection App", `applicationSubCategory: "Field inspection app"`.
 
 #### `/digital-inspections-software/` (parent page) (P1)
 
@@ -212,6 +241,7 @@ _Why: "inspection management software" (170/mo, KD 5) is at pos. 46 (534 impress
 - [ ] Remove the hub-like "Explore by Use Case" section and the "digital inspection software" wording.
 - [ ] Strengthen "inspection management software": scheduling, dispatch, report QA and invoicing for inspection firms.
 - [ ] Remove the "Remote Inspection Software" card name: it ranks at pos. 16.6 for remote queries that belong to `/virtual/`.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Inspection Management Software", `applicationSubCategory: "Inspection management software"`.
 
 #### `/digital-inspections-software/safety/` (P1)
 
@@ -219,6 +249,7 @@ _Why: "safety inspection software" (70/mo, KD 0) has the **highest CPC on the si
 
 - [ ] Add an H2 and FAQ entries for "workplace safety inspection" and "health and safety inspection software".
 - [ ] Link to it from the OSHA compliance, PPE, warehouse safety, fire safety and fire extinguisher checklists. Today only one editorial page links to it.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Safety Inspection Software", `applicationSubCategory: "Safety inspection software"`.
 
 #### `/digital-inspections-software/vehicle/` (P1)
 
@@ -228,6 +259,7 @@ _Why: 7.8K US impressions in 16 months but pos. 52 (43 → 76 after the update).
 - [ ] Separate the fleet / dealer / lender use case (condition reports, floorplan audits, KYPiT) from the repair-shop case, and lead with VLX's real strength.
 - [ ] Link from the truck inspection, CDL pre-trip and pre-purchase inspection checklists.
 - [ ] Keep "digital inspection software" in the breadcrumb only.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Digital Vehicle Inspection Software", `applicationSubCategory: "Digital vehicle inspection software"`.
 
 #### `/digital-inspections-software/quality/` (P1)
 
@@ -235,6 +267,7 @@ _Why: the page is indexed but almost invisible. "quality inspection software" (1
 
 - [ ] Add sections on CAPA / non-conformance (NCR) workflows, standards (ISO 9001, GMP, FDA) and ERP/MES integrations. Include only what VLX supports.
 - [ ] Make the packaging QC and QA process posts link to `/quality/` with "quality inspection software" as the anchor, and tone down their commercial angle.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Quality Inspection Software", `applicationSubCategory: "Quality inspection software"`.
 
 #### `/digital-inspections-software/manufacturing/` (P1)
 
@@ -242,6 +275,7 @@ _Why: it is the closest to page 1 (pos. 22 for "manufacturing inspection softwar
 
 - [ ] Add links from the packaging, steel pipe, LPA, 5S/6S, Gemba walk and ISO 9001 posts and checklists.
 - [ ] Add a confirmed manufacturing customer case (Pipe Exchange or ITI, if applicable).
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Manufacturing Inspection Software", `applicationSubCategory: "Manufacturing inspection software"`.
 
 #### `/digital-inspections-software/oil-and-gas/` (P1)
 
@@ -253,6 +287,7 @@ _Why: in 16 months it has 1 US click, 26.2K impressions and pos. 21. Roughly hal
 - [ ] Fix the FAQ typo "oil and gas inspections software". Add questions on API/pressure vessels (only if supported) and SAP/CMMS integration.
 - [ ] Link from the boiler maintenance checklist (it already ranks for "oil" queries), the steel pipe guide, the crane checklist and the container inspections post.
 - [ ] Plan 2 supporting posts from GSC demand: "oil and gas safety audit checklist" and "oilfield equipment inspection".
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Oil and Gas Inspection Software", `applicationSubCategory: "Oil and gas inspection software"`.
 
 #### `/digital-inspections-software/construction/` (P1)
 
@@ -263,6 +298,7 @@ _Why: 0 US clicks in 16 months (1.37K impressions, pos. 45.5), and it has almost
 - [ ] Replace the generic trust badges with a construction customer case.
 - [ ] Create a "draw inspection" page or post: "draw inspection" (170/mo, KD 0, nearly doubled in a year), "what is a draw inspection" (40/mo) and "construction draw inspection services" (30/mo).
 - [ ] Link from the commercial building, crane and pre-drywall checklists, the winter construction safety use case, and the construction trends and efficiency-in-construction posts.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Construction Inspection Software", `applicationSubCategory: "Construction inspection software"`.
 
 #### `/digital-inspections-software/virtual/` (P2)
 
@@ -274,6 +310,7 @@ _Why: "remote inspection software" is at pos. 28.6 and "virtual inspection softw
 - [ ] In the blog posts about virtual/remote inspections, link to this page with its main keyword as the anchor.
 - [ ] Add an H2 "Remote video inspections", since "remote video inspection software" and "video inspection software" have impressions.
 - [ ] Remove virtual / remote / video wording from the five competing pages (see §2.5).
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Virtual Inspection Software", `applicationSubCategory: "Virtual inspection software"`.
 
 #### `/digital-inspections-software/insurance/` (P2)
 
@@ -281,6 +318,7 @@ _Why: "insurance inspection software" (30/mo, KD 0) was at pos. 22 and "claims i
 
 - [ ] Add an H2 and FAQ entries for loss control inspections.
 - [ ] Link from the house insurance inspection checklist and the insurance fraud post. Today it has no editorial links.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Insurance Inspection Software", `applicationSubCategory: "Insurance inspection software"`.
 
 #### `/digital-inspections-software/transportation-logistics/` (P2)
 
@@ -289,6 +327,7 @@ _Why: it has the best average position of the industry pages (14.7 over 16 month
 - [ ] Add an H2 "Cargo & freight inspection software" covering perishables, containers and cross-dock.
 - [ ] Leave "fleet" queries to `/vehicle/`.
 - [ ] Link from the container inspections and supply chain posts.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Transportation & Cargo Inspection Software", `applicationSubCategory: "Transportation inspection software"`.
 
 #### `/digital-inspections-software/real-estate/` (P2)
 
@@ -297,6 +336,7 @@ _Why: pos. 35.5 (15 → 29 after the update). "property inspection software" has
 - [ ] Add "property inspection app" to one H2 and the FAQ.
 - [ ] Lead with the portfolio and lender angle: walkthroughs, move-in/move-out, and lending verification.
 - [ ] Remove "ai property inspection" wording that overlaps with `/home-inspection-software/`.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Property Inspection Software", `applicationSubCategory: "Property inspection software"`.
 
 #### `/digital-inspections-software/financial-institutions/` (P2)
 
@@ -305,6 +345,7 @@ _Why: pos. 15.9 over 16 months (17.6 → 51.8 after the update). "abl field exam
 - [ ] Shorten the title (≤60 characters), for example `ABL Field Exam & Collateral Inspection Software | VLX`.
 - [ ] Add "asset based lending software" to one H2 and the FAQ.
 - [ ] Reconcile with the earlier sub-page decision (collateral / compliance inspection software) before building anything new.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Field Exam & Collateral Inspection Software", `applicationSubCategory: "Asset based lending software"`.
 
 #### `/digital-inspections-software/app/countit/` (P2)
 
@@ -314,6 +355,7 @@ _Why: it is the second most-visited service page in GA4 (52 views in 28 days), b
 - [ ] Add `FAQPage` schema to the existing FAQ.
 - [ ] Use one product name: the page mixes "COUNTiT", "CountIt" and "Instacount".
 - [ ] Link from the inventory / COUNTiT blog cluster.
+- [ ] **Schema:** `SoftwareApplication` ("COUNTiT") already exists; complete it with `offers`, `featureList` and `applicationSubCategory: "AI object counting app"`. Also link the App Store / Google Play listings with `sameAs` or `downloadUrl`.
 
 #### `/digital-inspections-software/app/kypit/` (P2)
 
@@ -322,28 +364,33 @@ _Why: it only ranks for the brand ("kypit"). The H1 "KYPiT: Know Your Product" h
 - [ ] Research keywords before rewriting: "photo fraud detection" has no measured volume, so test "photo verification software", "image authentication" and "inspection fraud".
 - [ ] Use a descriptive H1, for example `KYPiT: AI Photo & Location Verification for Inspections`.
 - [ ] Add a FAQ with `FAQPage`.
+- [ ] **Schema:** `SoftwareApplication` ("KYPiT", `SecurityApplication`) already exists; complete it with `offers` (Enterprise plan), `featureList` (the 5 validation categories) and the `applicationSubCategory` chosen after the keyword research.
 
 #### `/digital-inspections-software/mining/` (P3)
 
 - [ ] "mining inspection software" is at pos. 21, but volume is very low. Add "mining safety software" and "mining compliance software" to the H2s (31 impressions each).
 - [ ] Publish one MSHA checklist that links to the page (it has no editorial links today).
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Mining Inspection Software", `applicationSubCategory: "Mining inspection software"`.
 
 #### `/digital-inspections-software/hospitality/` (P3)
 
 - [ ] Add "hotel inspection" and "housekeeping inspection software" to the H2s and FAQ. The real queries are "housekeeping inspection software for hotels" (pos. 49) and "hotel quality assurance software" (pos. 69). Low volume (hotel inspection software: 10/mo).
 - [ ] Link from the hotel mystery audit post, the hotel housekeeping use case and the hotel maintenance checklist.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Hospitality Inspection Software", `applicationSubCategory: "Hotel inspection software"`.
 
 #### `/digital-inspections-software/asset-verification/` (P3)
 
 - [ ] Add a "What is asset verification software?" definition block. That is the only query with real impressions (pos. 32); the keyword has 20/mo (KD 3).
 - [ ] Rename the "Forensic vs. Pre-rensic" H2 (in-house jargon nobody searches for).
 - [ ] Revisit in 3 months. If it still gets no traffic, merge it into `/financial-institutions/`, because both overlap with KYPiT on collateral fraud.
+- [ ] **Schema:** add `SoftwareApplication`: name "VLX Asset Verification Software", `applicationSubCategory: "Asset verification software"`. If the page is later merged, move the node with it.
 
 #### `/digital-inspections-software/service-companies/` (P3)
 
 _Why: no keyword of its own ("field service inspection software" is 10/mo). Everything it ranks for belongs to other pages: "digital inspection software" (pos. 67), "virtual inspection software" and "video inspection software"._
 
 - [ ] Decide with Laura whether to 301 it into `/field-operations/` or keep it for sales use without targeting those keywords. If it stays, remove the hub and virtual wording.
+- [ ] **Schema:** if the page is kept, add `SoftwareApplication`: name "VLX Inspection Software for Service Companies", `applicationSubCategory: "Field service inspection software"`. Skip it if the page is 301-redirected.
 
 ### 2.5 Cross-page internal linking with conversion keywords (all service pages)
 
