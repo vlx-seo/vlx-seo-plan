@@ -2,6 +2,8 @@
 
 _November 20, 2026. Based on the public US listings in both stores; every URL was checked live._
 
+_Updated December 3, 2026: the VLX listing is now positioned for **home inspections as well as field audits**, so the app isn't limited to business field audits. Changed: VLX name, Google Play title and short description, promotional text, iOS keywords, the VLX keyword table (section 3) and the VLX full description (section 6.1). COUNTiT is unchanged._
+
 **Status:** the App Store step-by-step (sections 1.1 and 1.2) and the VLX privacy link on Google Play (section 1.3) are ready. The COUNTiT privacy link on Google Play is already updated in Play Console and pending publishing (section 1.4). The rest of the Google Play step-by-step is **pending**; the proposed Google Play copy is in sections 5 and 6.
 
 **Contents**
@@ -55,8 +57,8 @@ Two things to do in VLX: **(A)** change the privacy policy link and **(B)** add 
 | Field | What to enter | Limit |
 |---|---|---|
 | **Description** | Delete the current text ("VLX is an efficient, user-friendly… Main Capabilities…", 1,506 characters) and paste the **description from section [6.1](#61-vlx)** | 4,000 |
-| **Promotional Text** (the field above, with the 170 counter) | `Build inspection checklists, capture photo evidence offline and send branded PDF reports from the field. Built for quality, safety, property and asset audits.` | 170 |
-| **Keywords** (further down on the same page) | `visualogyx,form,template,photo,offline,pdf,quality,safety,property,equipment,compliance,survey,qa` | 100 |
+| **Promotional Text** (the field above, with the 170 counter) | `Home inspections and field audits in one app: build checklists, capture photo evidence offline and send branded PDF reports. For home inspectors, QA and safety teams.` | 170 |
+| **Keywords** (further down on the same page) | `visualogyx,inspector,form,template,photo,offline,pdf,quality,safety,property,equipment,compliance,qa` | 100 |
 
 - This must be done in **5.0.71**, not in 5.0.70 (the version in the screenshot): 5.0.70 is already live and Apple doesn't allow changing its description. The new description goes live when Apple approves 5.0.71. Promotional text is the only field that can be changed on a live version.
 - The new name and subtitle (section 4) are changed under *App Information* and also go live with 5.0.71.
@@ -157,10 +159,15 @@ For both stores: no prices, promotions, or phrases like "#1" or "best" in the co
 
 Source: Ranki, US Google searches (monthly volume / difficulty). Ranki has no in-store search data, so Google volume is used as an indicator of the terms people search to find an app.
 
-**VLX (inspections)**
+**VLX (home inspections + field inspections and audits)**
 
 | Keyword | Vol. | KD | Where it goes |
 |---|---|---|---|
+| home inspection software | 1,300 | 21 | Name/title ("Home … Inspection"), description |
+| home inspection app | 210 | 68 | Name/title, Google Play description |
+| home inspection report software | 170 | 29 | Description ("home inspection reports") |
+| home inspection checklist app | 10 | 3 | Description |
+| home inspector (inspector) | (core term) | — | iOS keywords, description |
 | field inspection app | 480 | 0 | Name/title |
 | inspection app / inspection checklist | (core term) | — | Name, subtitle, descriptions |
 | property inspection app | 170 | 14 | iOS keywords, description |
@@ -182,6 +189,8 @@ Source: Ranki, US Google searches (monthly volume / difficulty). Ranki has no in
 | stock count app (iPhone/Android) | 10 | — | iOS keywords (stock), short description |
 | pallets, pipes, stockpiles, shelf | — | — | COUNTiT's real use cases according to vlx.ai |
 
+Why "Home & Field" in the name: VLX serves two audiences from the same app, residential home inspectors (they use the app with their VLX Home account, `https://vlx.ai/home-inspection-software/`) and business teams doing field inspections and audits. Putting both words in the name lets the app match "home inspection" and "field inspection" searches with one 28-character name. "home inspection app" is hard (KD 68, dominated by established home inspection apps), so it is targeted through the name plus the description rather than expected to rank quickly; "home inspection software" has far more volume with KD 21. Competitor brand names (Spectora, HomeGauge, Home Inspector Pro) are **not** used in any store field: Apple rejects them and Google treats them as a metadata violation.
+
 Generic "checklist app" and "inventory app" (9,900 and 1,300 searches) were left out: people searching them want to-do lists or home inventory, and both have KD 69–74.
 
 ---
@@ -194,12 +203,14 @@ Generic "checklist app" and "inventory app" (9,900 and 1,300 searches) were left
 
 | Field | Copy | Chars |
 |---|---|---|
-| Name | `VLX: Field Inspection App` | 25/30 |
+| Name | `VLX: Home & Field Inspection` | 28/30 |
 | Subtitle | `Checklists, Audits & Reports` | 28/30 |
-| Keywords | `visualogyx,form,template,photo,offline,pdf,quality,safety,property,equipment,compliance,survey,qa` | 97/100 |
-| Promotional text | `Build inspection checklists, capture photo evidence offline and send branded PDF reports from the field. Built for quality, safety, property and asset audits.` | 158/170 |
+| Keywords | `visualogyx,inspector,form,template,photo,offline,pdf,quality,safety,property,equipment,compliance,qa` | 100/100 |
+| Promotional text | `Home inspections and field audits in one app: build checklists, capture photo evidence offline and send branded PDF reports. For home inspectors, QA and safety teams.` | 166/170 |
 
 Before: name "VLX (Visualogyx)", subtitle "Inspections, Audits, Templates". The name had no keywords. "Visualogyx" moves to the keyword field, so people searching the old brand still find the app.
+
+The name carries "Home" and "Field" so the app shows up for both home inspection and field inspection searches; the subtitle stays generic (checklists, audits, reports) because it applies to both audiences. "home" and "inspection" are not repeated in the keyword field (Apple gives no extra weight). "inspector" was added for searches like "home inspector app"; "survey" was dropped to make room (lowest value of the list).
 
 ### COUNTiT
 
@@ -220,11 +231,11 @@ Before: name "COUNTiT - Snap, Count & Share" (a tagline with no keywords) and su
 
 | Field | Copy | Chars |
 |---|---|---|
-| Title | `VLX: Field Inspection & Audit` | 29/30 |
-| Short description | `Inspection checklists, photo evidence & PDF reports. Works offline in the field.` | 80/80 |
+| Title | `VLX: Home & Field Inspection` | 28/30 |
+| Short description | `Home & field inspection checklists, photo evidence & PDF reports. Works offline.` | 80/80 |
 | Full description | The one in section 6.1 | — |
 
-Before: title "VLX (Visualogyx)" and short description "Inspections made easy for your processes, work orders, QA validations, and more."
+Before: title "VLX (Visualogyx)" and short description "Inspections made easy for your processes, work orders, QA validations, and more." Google Play has no keyword field, so "audit" leaves the title but stays in the full description, which Google indexes.
 
 ### COUNTiT (`com.visualogyx.countit.app`)
 
@@ -245,8 +256,12 @@ These work for both stores: on Google Play they help ranking, and on the App Sto
 ### 6.1 VLX
 
 ```text
-VLX is a field inspection app for teams that need reliable data from the field. Build inspection checklists and custom forms, capture photo and video evidence, and send branded PDF inspection reports in minutes, online or offline.
+VLX is a home inspection and field inspection app. Home inspectors use it to run inspections on site and deliver professional home inspection reports, and business teams use it for field audits, quality control and safety inspections. Build inspection checklists, capture photo and video evidence, and send branded PDF reports in minutes, online or offline.
 
+For home inspectors
+Home inspectors use VLX on site with their VLX Home account. Walk the house once and build the report as you go. Start from templates for buyer's and seller's inspections, new construction, roof, 4-point and wind mitigation inspections, the Texas TREC form, radon, mold, sewer scope, pool and spa, and termite/WDO, or use your own. AI Walkthrough sorts your photos and notes into the report, and AI Scribe helps you write findings in your own words. Deliver the report to your clients and their agents, while booking, agreements and payments are handled in VLX Home on the web.
+
+For field inspections and audits
 Teams use VLX for quality control, safety inspections, property inspections, equipment checks, audits, claims, work orders and asset verification, in companies of any size and across industries.
 
 Build checklists and forms your way
@@ -256,18 +271,19 @@ Capture photo and video evidence
 Collect text, photos, video and geolocation during every inspection, audit or survey, so each inspection has a clear audit trail.
 
 Work offline, sync later
-Run inspections in remote locations with no signal. VLX syncs every device to the cloud as soon as the connection is back.
+Inspect basements, crawlspaces and remote sites with no signal. VLX syncs every device to the cloud as soon as the connection is back.
 
 Send instant PDF inspection reports
-Generate a custom-branded PDF report with all form fields and images as soon as you finish the inspection, and share it with clients, vendors or regulators.
+Generate a custom-branded PDF report with all form fields and images as soon as you finish the inspection, and share it with homebuyers, real estate agents, clients, vendors or regulators.
 
 Organize teams and projects
-Group related inspections under projects, assign users and roles with different access rights, and keep every team working from the same templates.
+Group related inspections under projects, assign users and roles with different access rights, and keep every inspector working from the same templates.
 
 Collaborate with third parties
 Invite external users to view and collaborate on your projects, and share reports outside your organization.
 
 Who uses VLX
+- Home inspectors and home inspection companies
 - Quality and compliance teams running QA inspections and audits
 - Safety teams doing EHS audits and safety checklists
 - Property and real estate teams doing property inspections
@@ -276,7 +292,11 @@ Who uses VLX
 Learn more at vlx.ai
 ```
 
-Keywords covered: field inspection app, inspection checklists, inspection reports, audits, quality control, safety inspections, property inspections, equipment checks, offline, PDF report, templates. Each term appears 1 to 3 times: no stuffing.
+Keywords covered: home inspection app, home inspection software ("home inspection"), home inspection report, home inspectors, field inspection app, inspection checklists, inspection reports, audits, quality control, safety inspections, property inspections, equipment checks, offline, PDF report, templates. Each term appears 1 to 3 times ("home inspection" 3 times in about 2,700 characters): no stuffing. "home inspection app" is matched by the opening sentence ("a home inspection and field inspection app") and by the title.
+
+The home inspection paragraph only lists what vlx.ai publishes for VLX Home today (`/home-inspection-software/` and its menu: inspection types, AI Walkthrough, AI Scribe, booking, agreements, payments). Prices, the free trial and the switching discount are left out on purpose: store metadata policies don't allow prices or promotions in the description.
+
+Wording adjusted after review (December 4, 2026) so the App Store / Google Play reviewer doesn't reject the update: the mobile app has no section called "VLX Home", so the text no longer presents VLX Home as an app inside VLX (the heading is just "For home inspectors", and inspectors "use VLX on site with their VLX Home account"); and booking, agreements and payments are described as handled in VLX Home **on the web**, because they don't exist in the mobile app.
 
 ### 6.2 COUNTiT
 
