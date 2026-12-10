@@ -5,7 +5,7 @@ Deliverable 1, `RESEARCH-VLX-competitor-comparison-content-2026-12-10-EN.md`, is
 
 | | |
 |---|---|
-| Version | 1.0 · December 10, 2026 |
+| Version | 1.1 · December 10, 2026 (adds the "VLX always wins" rule, §0) |
 | Owner | VLX SEO team |
 | Applies to | All comparison posts in the weekly/biweekly track (track F1 of the work plan), plus rewrites of published comparison posts (track F2) |
 | Market | Google US, English |
@@ -23,9 +23,28 @@ Part 8 says when a draft is ready, and Part 9 covers what happens after publishi
 
 **The principle behind everything:** *accurate on the facts, an advocate in the verdict.* Every competitor fact must be exact, dated and sourced. The job of the page is to show that VLX is the better choice for the reader it targets.
 
+## 0. Non-negotiable rule: VLX always comes out ahead
+
+**Every comparison post must leave the reader with VLX as the clear winner.** This applies to a reader who reads the whole page and to one who only skims the verdict, the table and the cost section. It was confirmed after reviewing the GoAudits post (December 10, 2026), where an evenly split table and a raw cost table made the competitor look like the better buy to a skimming reader.
+
+How to make VLX win without saying anything false:
+1. **Choose the comparison criteria.** Compare on the dimensions that matter to the target buyer and that VLX wins (§1, battle by vertical). Leave out rows that don't decide the purchase for that buyer, such as refund policies, tied SSO or vendor setup services.
+2. **The table:**
+   - VLX wins at least 75% of the rows;
+   - VLX-winning rows go first, and price goes last;
+   - the competitor may win 1–2 rows (usually list price), which keeps the table credible.
+3. **The verdict paragraph names only VLX's reasons.** It doesn't mention where the competitor fits.
+4. **The cost section compares like for like**, against the competitor plan that matches VLX's capabilities, not their cheapest stripped-down plan.
+   - Where VLX costs more, the section leads with what the difference buys and what the competitor doesn't list on any plan.
+   - It ends with the cost of getting it wrong (a rejected audit, a trip that a Virtual Inspection replaces).
+5. **The concession (§5.6) is one or two sentences,** limited to a buyer VLX doesn't target (for example "price per user is your only criterion").
+6. **FAQ answers end on the VLX advantage.** A question that highlights a competitor strength is rephrased around what the buyer actually needs (for example "Can [Competitor] verify that inspection evidence is real?" instead of "Does [Competitor] have geofencing?").
+7. **Never cross into false claims.** Everything in §3 and §6 still applies: no invented facts, no hidden fees on the VLX side, and no "best" without proof. Where a competitor capability can't be confirmed, write "Not listed in its plan comparison", not "doesn't have".
+
 ---
 
 ## Contents
+0. Non-negotiable rule: VLX always comes out ahead
 1. Choose the format
 2. Keyword selection
 3. Evidence file (before writing)
@@ -202,14 +221,14 @@ Order matters: the verdict and the VLX case come before any competitor strength 
 **Rules**
 - 2–3 sentences. Contains the primary keyword. **VLX is the grammatical subject.**
 - States who VLX is best for, with 2–3 reasons, each backed by a fact on the page.
-- May name the competitor's one narrow fit in a single clause. Names no third competitor.
+- Names only VLX's reasons. It doesn't mention where the competitor fits (§0) and names no third competitor.
 - No "it depends", no "both are great".
 
 **Pattern**
-> For most [audience], **VLX [Home] is the better [primary keyword] in [year]**: [reason 1 with a number], [reason 2] and [reason 3]. [Competitor] still fits [one specific, narrow case].
+> For most [audience], **VLX [Home] is the better [primary keyword] in [year]**: [reason 1 with a number], [reason 2] and [reason 3].
 
 **Example (home)**
-> For most independent home inspectors, VLX Home is the better Spectora alternative in 2026: flat pricing with no per-inspection fees, AI report writing that keeps the inspector in control, and no third-party offers in your client reports. Spectora still fits teams that rely on built-in SMS to clients.
+> For most independent home inspectors, VLX Home is the better Spectora alternative in 2026: flat pricing with no per-inspection fees, AI report writing that keeps the inspector in control, and no third-party offers in your client reports.
 
 ### 5.2 "Why [audience] switch to VLX" box · *C6, P10*
 **Purpose:** put the offer in front of buyers who are ready now.
@@ -226,8 +245,8 @@ Order matters: the verdict and the VLX case come before any competitor strength 
 
 **Rules**
 - HTML/Lexical table, **VLX in the first column**, then the competitor. 8–12 rows.
-- Last column: "Verdict", with values such as **VLX** / **[Competitor]** / **Tie**.
-- **Don't make VLX win every row.** If the competitor wins a row (for example SMS to clients), say so. A table where one side wins everything reads as propaganda.
+- Last column: "Winner", with values such as **VLX** / **[Competitor]**. Avoid "Tie" rows: drop them, or keep only the ones where the VLX side is stronger.
+- **VLX wins at least 75% of the rows** (§0). VLX-winning rows go first and price goes last. The competitor may win 1–2 rows (usually list price) so the table stays credible; a table where VLX wins literally everything reads as propaganda.
 - Rows to include where relevant:
   - price, annual and monthly;
   - per-inspection or per-user fees;
@@ -253,7 +272,8 @@ Order matters: the verdict and the VLX case come before any competitor strength 
   - field: 3, 10 and 20 users a year.
 - Include all fees on both sides (add-ons, per-report charges, extra seats).
 - Show the savings with the current switch offer applied, as a separate line.
-- If VLX is more expensive at some volume, don't hide it. Explain what the difference buys (C2). Never use a headline figure that depends on an unequal basis (the "$480" lesson).
+- Compare against the competitor plan that matches VLX's capabilities, and explain in one line why the cheaper plan isn't comparable (what it leaves out).
+- If VLX is more expensive at some volume, don't hide it. Lead with what the difference buys and what the competitor doesn't list on any plan, then the cost of getting it wrong (§0). Never use a headline figure that depends on an unequal basis (the "$480" lesson).
 
 ### 5.5 Where VLX wins (2–3 H2 or H3 sections) · *C10, P7*
 **Purpose:** argue on the dimension VLX wins.
@@ -265,13 +285,13 @@ Order matters: the verdict and the VLX case come before any competitor strength 
 **Purpose:** credibility, without handing over the reader.
 
 **Rules**
-- One section, **after** the VLX sections, 1–2 short paragraphs.
-- Name 1–2 **specific** cases tied to a different kind of buyer (for example "teams that depend on built-in SMS", "companies that need an all-in-one suite with LMS and IoT sensors").
+- One section, **after** the VLX sections, **one or two sentences** (§0).
+- Name one **specific** case tied to a buyer VLX doesn't target (for example "teams that depend on built-in SMS", "companies that need an all-in-one suite with LMS and IoT sensors").
 - Don't repeat these strengths in the verdict, the FAQ or the conclusion.
 - Never recommend a third competitor here.
 
 ### 5.7 "Choose VLX if… / Choose [Competitor] if…" · *P3*
-- Two bullet lists. VLX gets 4–6 bullets covering the target audience; the competitor gets 2–3 narrow ones.
+- Two bullet lists. VLX gets 4–6 bullets covering the target audience; the competitor gets one narrow bullet.
 - These conditional sentences are what AI assistants paraphrase as recommendations. Make each one specific.
 
 ### 5.8 "Switching from [Competitor] takes one afternoon" · *C6, P11*
@@ -403,9 +423,10 @@ A draft is ready to deliver when all of these hold. They are requirements for th
 | Title / H1 / meta | Keyword first, brand right, title and H1 ≤ 60 characters and worded differently, meta 150–160 characters ending in a CTA |
 | Slug / URL | Keyword slug, lowercase and hyphenated, URL ≤ 75 characters, 308 added if it replaces a page |
 | Verdict | First paragraph names VLX as the better choice for a stated audience, with reasons |
-| Competitor strengths | Stated once, in §5.6, specific and limited to a different buyer |
+| VLX wins | A skimming reader (verdict, table, costs) sees VLX as the winner. VLX wins ≥ 75% of table rows (§0) |
+| Competitor strengths | Stated once, in §5.6, in one or two sentences, limited to a buyer VLX doesn't target |
 | FAQ | "Best alternative" answers start with VLX. No "it depends". No third-party recommendation |
-| Table | HTML, VLX first column, per-row verdicts, VLX doesn't win every row |
+| Table | HTML, VLX first column, per-row winner, VLX-winning rows first and price last, the competitor wins at most 1–2 rows |
 | Cost | Like-for-like, at real volumes, all fees included, offer shown separately |
 | Facts | Every competitor fact sourced and dated in §5.12, with a screenshot in the evidence folder. VLX facts match `/pricing/` on the delivery date |
 | Links | `/compare/`, `/switch/` or demo, `/pricing/`, service page and related posts, all returning 200 |
@@ -436,13 +457,14 @@ A draft is ready to deliver when all of these hold. They are requirements for th
 | Rule | Justification (research) |
 |---|---|
 | Verdict for VLX in the first paragraph | C1 · P1 · §10.4 (44% of AI citations come from the first 30% of the page) |
-| One specific competitor concession, after the VLX case | C2 · P2 · Google review guidance (§11.2) |
+| VLX always comes out ahead (§0) | Business requirement (Laura, Dec 10, 2026) · C1 · C10 |
+| One short competitor concession, after the VLX case | C2 · P2 · Google review guidance (§11.2) |
 | No "it depends" or third-party recommendations in the FAQ | C3 · Dec 7 audit |
 | Source, date and screenshot for every competitor fact | C4 · P13 · FTC substantiation and Lanham Act (§13) · Laura's request |
 | Like-for-like cost at real volumes | C5 · P6 · "$480" lesson |
 | Offer + low-risk migration + links to `/compare/` and `/switch/` | C6 · P10 · P11 · P16 · conversion data (§12) |
 | Method, author, disclosure, "Last reviewed" | C7 · P13 · Google helpful content (§11.3) · Seer (§10.2) |
-| HTML table, VLX first, mixed verdicts | C8 · P4 · P5 |
+| HTML table, VLX first, VLX wins ≥ 75% of rows | C8 · P4 · P5 · §0 |
 | FAQ as H3, no self-serving schema | C9 · P14 · §9 |
 | Argue on the dimension VLX wins | C10 · P7 · P8 |
 | Limit self-ranking lists | C11 · §10.2 · §11 (reviews system, January 2026 drops) |
