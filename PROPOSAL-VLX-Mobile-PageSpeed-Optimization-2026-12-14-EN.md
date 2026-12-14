@@ -123,16 +123,18 @@ Priorities: **P0** = biggest INP impact, do first. **P1** = clear win, next spri
 
 ### P0-2. Slim down the GTM container (GTM-MFLSTQJ)
 
-**Problem.** GTM is now the only source of tags, which is correct. The duplicates are gone, and so are the paused and legacy tags (versions 22–24). What is left still costs about 400 ms of mobile CPU:
-- `gtm.js` is about 215 KB compressed (about 690 KB uncompressed).
-- **GA4 enhanced measurement is on for both GA4 streams:** scroll, outbound clicks, form interactions, video, site search and file downloads. Each adds document-level listeners that run on **every tap and scroll**, so they add to INP directly.
-- **Ahrefs Analytics** is a custom HTML tag that fires on **Initialization**, the earliest possible moment, for every visitor.
-- **The Meta Pixel Base** downloads `fbevents.js` (104 KB) for every visitor who has not declined, including those who have not chosen yet. For them it sends nothing, because consent is revoked.
+**Context.** This is not a duplicate-tag problem. That is solved: the site code no longer loads any tag directly, and every tag below loads **only from inside GTM**. The paused and legacy tags were also removed from the container (versions 22–24).
 
-**Fix.**
-- **GA4 enhanced measurement:** in each GA4 web stream, turn off the events no report uses. The likely candidates are form interactions, video, site search and file downloads. Keep page views. Keep scroll and outbound clicks only if someone reports on them. This is a GA4 admin setting, not a GTM change.
-- **Ahrefs Analytics:** change its trigger from Initialization to **Window Loaded**, or to a short timer like the Zoho tag. Traffic stats are unaffected.
-- **Meta Pixel:** optionally download `fbevents.js` only after "Accept", instead of loading it with consent revoked. This saves 104 KB and about 70 ms for every visitor who never accepts. It is a marketing decision: with consent revoked those visitors send nothing anyway.
+**Problem.** GTM is now the only source of tags, but the tags configured inside the container still cost about 400 ms of mobile CPU on every page. This section is about **how and when those GTM tags fire**, not about removing them:
+- **The container file itself.** `gtm.js` is about 215 KB compressed (about 690 KB uncompressed), because it carries every tag, trigger and variable.
+- **GA4 enhanced measurement (inside the GA4 tags in GTM).** It is on for both GA4 streams: scroll, outbound clicks, form interactions, video, site search and file downloads. Each adds document-level listeners that run on **every tap and scroll**, so they add to INP directly.
+- **Ahrefs Analytics (a GTM tag, not in the site code).** It is a custom HTML tag in GTM, and its GTM trigger is **Initialization**, the earliest moment GTM can fire a tag. So it downloads and runs at the same time as the page content, for every visitor.
+- **Meta Pixel (a GTM tag, not in the site code).** The "Meta Pixel Base" tag in GTM downloads `fbevents.js` (104 KB) for every visitor who has not declined, including those who have not chosen yet. For those visitors it sends nothing, because consent is revoked.
+
+**Fix (all in GTM or GA4 admin; no change to the site code).**
+- **GA4 enhanced measurement.** In each GA4 web stream, turn off the events no report uses. The likely candidates are form interactions, video, site search and file downloads. Keep page views. Keep scroll and outbound clicks only if someone reports on them. This is a GA4 admin setting.
+- **Ahrefs Analytics.** Keep the tag in GTM, but change its trigger from **Initialization** to **Window Loaded**, or to a short timer like the Zoho tag. It still loads on every page, just after the content. Visit counts may drop slightly, because people who leave before the page finishes loading would no longer be counted.
+- **Meta Pixel.** Optionally change the "Meta Pixel Base" tag so it downloads `fbevents.js` only after "Accept", instead of loading it with consent revoked. This saves 104 KB and about 70 ms for every visitor who never accepts. It is a marketing decision: with consent revoked those visitors send nothing anyway.
 
 **Expected impact.** Roughly 100–250 ms less main-thread work at load, and lower INP on every tap and scroll.
 
