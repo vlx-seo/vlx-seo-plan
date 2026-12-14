@@ -1,0 +1,245 @@
+# vlx.ai — Mobile PageSpeed Optimization Proposal
+
+**Date:** December 14, 2026
+**Scope:** Mobile performance on vlx.ai (Core Web Vitals: INP, LCP, TTFB)
+**Status:** Proposal. Nothing in this document has been implemented yet.
+
+---
+
+## 1. Summary
+
+On December 9 we removed the duplicate measurement tags. GA4, Google Ads and Meta now load only from Google Tag Manager (PR #197). That cut the Google tag downloads from 4–5 per page to 2 and stopped Microsoft Clarity from loading.
+
+It did not fix mobile on its own. In the lab, the home page still scores **79 on mobile**, and Google's real-user data still fails on **INP (305 ms; the target is 200 ms or less)**. Desktop passes on every metric.
+
+What is left breaks down into three causes:
+
+1. **The GTM container is still the heaviest third party.** It takes about 430–500 ms of mobile CPU on every page.
+2. **Our own JavaScript is heavier than GTM.** The mobile menu and the animation library run on every page and slow down taps.
+3. **The first load is slow.** The server takes about 1 s to respond, render-blocking CSS adds an estimated 0.9 s, and the page markup is large.
+
+This proposal lists the fixes in priority order, with an owner for each.
+
+---
+
+## 2. Where we are (measured December 10, 2026)
+
+### Lab results (PageSpeed Insights, one run per page)
+
+| Page | Mobile score | Mobile LCP | Mobile TBT | Desktop score |
+|---|---|---|---|---|
+| Home (`/`) | 79 | 3.2 s | 410 ms | 98 |
+| Oil & gas (`/digital-inspections-software/oil-and-gas/`) | 86 | 2.0 s | 480 ms | 83 |
+| Home inspection software (`/home-inspection-software/`) | 97 | 2.0 s | 90 ms | 96 |
+
+### Real-user data (Chrome UX Report, vlx.ai origin, 28 days)
+
+| Metric | Mobile | Desktop |
+|---|---|---|
+| LCP | 2.4 s (pass) | 1.4 s (pass) |
+| **INP** | **305 ms (fail)** | 85 ms (pass) |
+| CLS | 0 (pass) | 0.01 (pass) |
+| TTFB | 1.0 s | — |
+
+The 28-day window ends on December 10, so almost all of it comes from before the tag clean-up. It will only reflect the clean-up fully around **January 7, 2027**.
+
+Mobile is 67% of organic clicks, so INP on mobile is the metric that matters most.
+
+### Where the mobile CPU time goes (home page)
+
+| Source | Main-thread time | Notes |
+|---|---|---|
+| vlx.ai first-party JS | ~2.5 s total | Next.js runtime (~580 ms), framer-motion chunk (~880 ms), page code |
+| Google Tag Manager | ~525 ms | `gtm.js` (216 KB compressed) plus the Google tags it loads |
+| Meta Pixel (`fbevents.js`) | ~77 ms | Loaded by GTM, 104 KB |
+| PostHog | small | Still loads `surveys.js` (52 KB) and `dead-clicks-autocapture.js` |
+| Zoho SalesIQ | deferred | Loads about 10 s after page load; not a lab cost |
+
+PageSpeed also flags: **12 long main-thread tasks**, render-blocking CSS (estimated saving 920 ms), 355 KiB of unused JavaScript, 43 KiB of legacy JavaScript and 5 animations that are not GPU-composited.
+
+### What we already know about INP
+
+The A/B lab test from December 1 (mobile emulation, 4× CPU slowdown) gave these results on oil & gas:
+
+- With every script: INP 440 ms.
+- Without GTM: 384 ms.
+- Without any third party: 328 ms.
+
+In every scenario, **the slowest taps were the mobile menu button and the menu's accordion arrows** (180–450 ms of processing). Third parties push INP over the limit, but even without any of them the menu is already too slow.
+
+---
+
+## 3. Proposed fixes
+
+Priorities: **P0** = biggest INP impact, do first. **P1** = clear win, next sprint. **P2** = worthwhile, lower impact.
+
+### P0-1. Make the mobile menu fast (code)
+
+**Problem.** `src/components/layout/Navbar.tsx` is a single client component of about 1,300 lines. Opening the menu and each accordion uses framer-motion `AnimatePresence` with an animated `height: "auto"`. The browser has to measure and redo the layout on every frame, and the page also sets `document.body.style.overflow`. These are the slowest taps on the site.
+
+**Fix.**
+- Replace the `motion.div` height animations with CSS. Use `grid-template-rows: 0fr → 1fr`, or a `transform`/`opacity` transition, toggled by a `data-open` attribute.
+- Keep the mobile menu panel in the DOM, hidden, instead of mounting and unmounting it on every tap.
+- Split the desktop mega-menu out of the mobile code path, so a phone does not hydrate desktop dropdown logic.
+- Wrap non-urgent state updates in `startTransition`, so the button responds before the panel renders.
+
+**Expected impact.** This is the single largest first-party INP cost, on every page. Target: menu taps under 100 ms of processing.
+
+**Owner:** Dev. **Effort:** M (2–3 days including QA).
+
+### P0-2. Slim down the GTM container (GTM-MFLSTQJ)
+
+**Problem.** GTM is now the only source of tags, which is correct, but the container itself is heavy:
+- `gtm.js` is about 216 KB compressed (690 KB uncompressed).
+- Built-in auto-event triggers (scroll depth, outbound clicks, form submits, video) add document-level listeners. Those run on **every tap**, so they add to INP directly.
+- Ahrefs Analytics and the Meta Pixel run as custom HTML tags.
+
+**Fix.**
+- Audit every tag and trigger, and remove anything no report uses: auto-event listeners, legacy tags, paused tags that are still in the container.
+- Fire non-critical tags (Ahrefs Analytics, Meta Pixel, LinkedIn and similar) on **Window Loaded** or a short timer, not on **All Pages / Initialization**.
+- Load the Meta Pixel only after cookie consent, which also fixes a compliance gap.
+- Publish the pending clean-up in workspace 20: Clarity paused, Calendly duplicates, Meta base logic.
+
+**Expected impact.** About 200–400 ms less main-thread work at load, and lower INP on every tap.
+
+**Owner:** Analytics (Miki publishes GTM). **Effort:** S–M.
+
+### P0-3. Turn off unused PostHog features in project settings
+
+**Problem.** The code sets `capture_dead_clicks: false`, but the live site still downloads `dead-clicks-autocapture.js`. The PostHog project's remote settings override the code. Surveys (`surveys.js`, 52 KB) also load on every page, even though we run no surveys on the marketing site.
+
+**Fix.** In the PostHog project settings for the website project:
+- Turn off dead-click autocapture.
+- Turn off surveys, unless a survey is planned.
+- Keep web-vitals capture: we use it to measure INP.
+
+**Expected impact.** Small but free: two fewer scripts and fewer document-level listeners. No code change needed.
+
+**Owner:** Whoever administers PostHog. **Effort:** XS.
+
+### P1-1. Take framer-motion out of the shared bundle (code)
+
+**Problem.** framer-motion sits in a shared chunk (`7618-*.js`, 116 KB) that loads on every page, because the Navbar imports it. On mobile that chunk costs about 880 ms of script evaluation in the lab.
+
+**Fix.**
+- Once P0-1 removes framer-motion from the Navbar, check that no other above-the-fold component on the shared layout imports it.
+- Where an animation is still needed, use `LazyMotion` + `domAnimation` with `m.` components, or load the animated component with `next/dynamic`.
+- Move the remaining scroll and entrance animations to the existing `Reveal` primitive (IntersectionObserver + CSS), as PR #106 already did on mobile.
+
+**Expected impact.** About 100 KB less JavaScript on every page and less main-thread time before the first tap.
+
+**Owner:** Dev. **Effort:** M.
+
+### P1-2. Cut server response time (infrastructure)
+
+**Problem.** The real-user TTFB on mobile is 1.0 s. The HTML is served with `Cache-Control: s-maxage=31536000`, but no CDN caches it: CloudFront only sits in front of `static-marketing.vlx.ai`, not `vlx.ai`. It is compressed with gzip, not Brotli.
+
+**Fix.**
+- Put CloudFront (or the existing CDN) in front of `vlx.ai` HTML, with on-demand invalidation from the existing Payload revalidation hook.
+- Enable Brotli for HTML.
+
+**Expected impact.** TTFB could drop from about 1 s to well under 0.3 s for cached pages, which lowers FCP and LCP by about the same amount.
+
+**Owner:** Dev / DevOps. **Effort:** M.
+
+### P1-3. Remove render-blocking CSS
+
+**Problem.** Three CSS files block the first paint. PageSpeed estimates 920 ms of savings on mobile.
+
+**Fix.**
+- Try Next.js `experimental.inlineCss` (available in Next 15.4), which inlines the CSS into the HTML.
+- If that makes the HTML too large, inline only the critical above-the-fold CSS and load the rest without blocking.
+- Remove unused CSS (18 KiB).
+
+**Expected impact.** Faster FCP and LCP on mobile (up to about 0.9 s in the lab).
+
+**Owner:** Dev. **Effort:** S (try the flag, measure, keep it or revert it).
+
+### P1-4. Load the hero image first (home)
+
+**Problem.** The home page preloads three images at the same priority: the logo (with a srcset up to 2048w for a 160 px slot), the hero video poster and the InterNACHI badge. Mobile LCP is 3.2 s.
+
+**Fix.**
+- Keep `priority` / `fetchPriority="high"` only on the hero poster.
+- Remove `priority` from the logo and the badge.
+- Serve the logo as an SVG or with `unoptimized` fixed sizes, so it doesn't need a large srcset.
+
+**Expected impact.** The hero image arrives sooner. Home mobile LCP target: under 2.5 s in the lab.
+
+**Owner:** Dev. **Effort:** XS.
+
+### P2-1. Reduce page weight and DOM size
+
+**Problem.** The home HTML is about 430 KB: about 346 KB of markup plus the React Server Components payload. It has about 2,100 elements and 92 images, many of them mega-menu thumbnails rendered on every page.
+
+**Fix.**
+- Render mega-menu images and panels only when the menu opens on desktop.
+- Lazy-render long below-the-fold sections.
+
+**Expected impact.** Less HTML to download and parse, and faster hydration.
+
+**Owner:** Dev. **Effort:** M.
+
+### P2-2. Smaller items
+
+- **Legacy JavaScript (43 KiB).** Set a modern `browserslist` (for example `defaults and fully supports es6-module`), so Next stops shipping transforms for old browsers.
+- **Non-composited animations (5 elements).** Animate only `transform` and `opacity`. Avoid animating `height`, `width`, `top` or `box-shadow`.
+- **Cache lifetimes (160 KiB).** These are mostly third-party files (GTM, Meta, Ahrefs) whose cache lifetimes we don't control. No action beyond P0-2.
+
+---
+
+## 4. Suggested order and owners
+
+| # | Item | Owner | Effort | Main metric |
+|---|---|---|---|---|
+| 1 | P0-3 PostHog settings | PostHog admin | XS | INP |
+| 2 | P0-2 GTM container clean-up | Analytics (Miki) | S–M | INP, TBT |
+| 3 | P0-1 Mobile menu without framer-motion | Dev | M | INP |
+| 4 | P1-4 Hero image priority | Dev | XS | LCP |
+| 5 | P1-3 Inline CSS | Dev | S | FCP, LCP |
+| 6 | P1-1 framer-motion out of shared bundle | Dev | M | INP, TBT |
+| 7 | P1-2 CDN for HTML + Brotli | Dev / DevOps | M | TTFB, LCP |
+| 8 | P2 items | Dev | S–M | TBT, LCP |
+
+Items 1 and 2 need no deploy. Items 3–6 can ship as one PR to `dev`.
+
+---
+
+## 5. Visual impact
+
+None of these fixes changes the design: colors, typography, layout, copy and images stay the same. Some animations may look slightly different.
+
+**No visible change**
+- **PostHog settings and the GTM clean-up (P0-2, P0-3).** These are measurement scripts with nothing on screen. The Zoho chat widget already appears a few seconds after load, and that stays the same.
+- **CDN and Brotli for HTML (P1-2).** Pages only arrive faster. One non-visual caveat: cache invalidation has to be wired to the CMS, or a published change could take a while to show.
+- **Hero image priority (P1-4).** The images are the same; only the download order changes. If the logo moves to SVG, it must match the current PNG exactly. If there is no SVG, keep the PNG.
+- **Legacy JavaScript (P2-2).** Nothing visible.
+
+**Subtle animation differences (to be reviewed)**
+- **Mobile menu (P0-1).** The menu still opens and closes with an animation, but in CSS instead of framer-motion. Done well it looks the same; the speed or easing may differ slightly.
+- **Scroll entrance animations (P1-1).** This is where a difference is most likely. Fade and slide-in effects move to CSS, with similar but not necessarily identical timing. On mobile this was already done in PR #106 with no visible difference. Desktop can keep framer-motion as it is.
+- **Non-composited animations (P2-2).** Some hover and shadow effects are rebuilt with `transform`/`opacity`. Tuned well, the difference is almost invisible.
+
+**Visual risk if done wrong**
+- **Inline CSS (P1-3).** Next's built-in `inlineCss` option changes nothing visible. A hand-made "critical CSS only" split can briefly show unstyled content if something above the fold is left out. That is why the proposal starts with the built-in option.
+- **Mega-menu and below-the-fold sections (P2-1).** On desktop, mega-menu thumbnails would load when the menu opens and could take a split second to appear. Sections that render later need their space reserved, so the page does not jump (CLS).
+
+**How we keep it safe**
+- Scope animation changes to mobile.
+- Compare before/after screenshots of the same pages on `dev` before anything goes to production.
+
+---
+
+## 6. How we will measure
+
+- **Lab.** Run PageSpeed Insights on the 3 pages above, 3 runs each, and record the median. Run it before and after each change.
+- **Field (the real goal).**
+  - Search Console, Core Web Vitals report (mobile).
+  - The Chrome UX Report for the vlx.ai origin. It needs 28 days after a change to show its full effect.
+  - The baseline for the tag clean-up is **January 7, 2027**.
+- **Early signal.** PostHog web-vitals events (INP per page), from visitors who accepted cookies. It shows the trend within days instead of weeks.
+
+**Goals:**
+- Mobile INP of 200 ms or less (p75, origin).
+- Mobile LCP of 2.5 s or less.
+- A mobile lab score of 90 or more on the home page and the main landing pages.
