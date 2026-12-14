@@ -3,18 +3,19 @@
 **Date:** December 14, 2026
 **Scope:** Mobile performance on vlx.ai (Core Web Vitals: INP, LCP, TTFB)
 **Status:** Proposal. Nothing in this document has been implemented yet.
+**Last verified live:** December 14, 2026 (site build `2275c76`, GTM container version 24, PostHog remote config, `master` code).
 
 ---
 
 ## 1. Summary
 
-On December 9 we removed the duplicate measurement tags. GA4, Google Ads and Meta now load only from Google Tag Manager (PR #197). That cut the Google tag downloads from 4–5 per page to 2 and stopped Microsoft Clarity from loading.
+The duplicate measurement tags are gone. Since release #200 (December 8, which includes PR #197), the site code no longer loads GA4, Google Ads, the Meta Pixel, Ahrefs or Clarity directly. GA4, Google Ads, the Meta Pixel and Ahrefs load **only through Google Tag Manager**. Clarity was removed from GTM as well (version 22). That cut the Google tag downloads from 4–5 per page to 2.
 
-It did not fix mobile on its own. In the lab, the home page still scores **79 on mobile**, and Google's real-user data still fails on **INP (305 ms; the target is 200 ms or less)**. Desktop passes on every metric.
+It did not fix mobile on its own. In the lab on December 14, the home page scores **85 on mobile** and oil & gas **83**. Total Blocking Time on oil & gas is still 580 ms. On December 10, Google's real-user data failed on **INP (305 ms; the target is 200 ms or less)**. Desktop passes.
 
 What is left breaks down into three causes:
 
-1. **The GTM container is still the heaviest third party.** It takes about 430–500 ms of mobile CPU on every page.
+1. **GTM is still the heaviest third party, even with no duplicates.** It takes about 400–420 ms of mobile CPU on every page. The cost comes from what runs inside the container: GA4 enhanced-measurement listeners, the Meta Pixel and Ahrefs.
 2. **Our own JavaScript is heavier than GTM.** The mobile menu and the animation library run on every page and slow down taps.
 3. **The first load is slow.** The server takes about 1 s to respond, render-blocking CSS adds an estimated 0.9 s, and the page markup is large.
 
@@ -22,40 +23,73 @@ This proposal lists the fixes in priority order, with an owner for each.
 
 ---
 
-## 2. Where we are (measured December 10, 2026)
+## 2. Where we are
 
 ### Lab results (PageSpeed Insights, one run per page)
 
-| Page | Mobile score | Mobile LCP | Mobile TBT | Desktop score |
+| Page | Mobile score Dec 10 → Dec 14 | Mobile LCP (Dec 14) | Mobile TBT (Dec 14) | Desktop score (Dec 14) |
 |---|---|---|---|---|
-| Home (`/`) | 79 | 3.2 s | 410 ms | 98 |
-| Oil & gas (`/digital-inspections-software/oil-and-gas/`) | 86 | 2.0 s | 480 ms | 83 |
-| Home inspection software (`/home-inspection-software/`) | 97 | 2.0 s | 90 ms | 96 |
+| Home (`/`) | 79 → **85** | 2.8 s | 380 ms | 89 |
+| Oil & gas (`/digital-inspections-software/oil-and-gas/`) | 86 → **83** | 2.0 s | 580 ms | 98 |
+| Home inspection software (`/home-inspection-software/`) | 97 → **96** | 2.0 s | 160 ms | 97 |
 
-### Real-user data (Chrome UX Report, vlx.ai origin, 28 days)
+Single lab runs vary by several points. The home page improved, but the other two moved within normal noise. Oil & gas still blocks the main thread for more than half a second.
 
-| Metric | Mobile | Desktop |
+### Real-user data (Chrome UX Report, vlx.ai origin, mobile, 28 days)
+
+| Metric | Dec 10 | Dec 14 |
 |---|---|---|
-| LCP | 2.4 s (pass) | 1.4 s (pass) |
-| **INP** | **305 ms (fail)** | 85 ms (pass) |
-| CLS | 0 (pass) | 0.01 (pass) |
-| TTFB | 1.0 s | — |
+| LCP | 2.4 s (pass) | 2.4 s (pass) |
+| **INP** | **305 ms (fail)** | **N/A (not enough data)** |
+| CLS | 0 (pass) | 0 (pass) |
+| TTFB | 1.0 s | 1.1 s |
 
-The 28-day window ends on December 10, so almost all of it comes from before the tag clean-up. It will only reflect the clean-up fully around **January 7, 2027**.
+On December 14 PageSpeed shows the mobile origin as **"Passed"**. That is only because Google does not have enough INP samples for this 28-day window, so it leaves INP out. **It is not a real pass.** Desktop passes, with INP at 85 ms on December 10.
+
+The tag clean-up only shows fully in field data around **January 7, 2027**, once the whole 28-day window comes from after December 8.
 
 Mobile is 67% of organic clicks, so INP on mobile is the metric that matters most.
 
-### Where the mobile CPU time goes (home page)
+### Where each tag lives (verified live on December 14)
+
+- **Site code** (`master`, build `2275c76`):
+  - The GTM loader (`GoogleTagManager.tsx`) with Consent Mode defaults.
+  - `GtmBridge.tsx`: sends the form conversions and in-site navigation hits through the libraries GTM already loaded. It loads no library itself.
+  - The OpenAI pixel, only after "Accept".
+  - PostHog (npm library).
+  - **No direct gtag.js, `fbevents.js`, Ahrefs, Clarity or Zoho script in the code.**
+- **GTM-MFLSTQJ, published version 24:**
+  - **Google tags:** Google tag for Ads `AW-10991317596`, and both GA4 streams with **enhanced measurement**: page view, scroll, outbound click, form interaction, video, site search and file download. Plus the Calendly conversions (Ads + GA4 `demo_scheduled`) and the trial conversions.
+  - **Ahrefs Analytics:** custom HTML tag that fires on **Initialization**, for every visitor.
+  - **Meta Pixel Base:** custom HTML tag.
+    - It does not load after "Decline".
+    - It loads `fbevents.js` (104 KB) for visitors who have not chosen yet, with consent revoked, so no hits are sent.
+    - The Calendly Meta event requires `ad_storage`.
+  - **Zoho SalesIQ:** custom HTML tag, loads on the first interaction or after a few seconds (about 8.5 s in the test).
+  - **Complianz consent template:** decided to keep.
+  - **Clarity:** deleted in version 22.
+
+Network check in Chrome on December 14, on oil & gas:
+- **With "Decline":** only GTM, the 2 Google tags, Ahrefs, PostHog and Zoho load.
+- **With no choice yet:** the same, plus `fbevents.js` (no Meta hits sent).
+
+### Where the mobile CPU time goes (home page, December 14)
 
 | Source | Main-thread time | Notes |
 |---|---|---|
-| vlx.ai first-party JS | ~2.5 s total | Next.js runtime (~580 ms), framer-motion chunk (~880 ms), page code |
-| Google Tag Manager | ~525 ms | `gtm.js` (216 KB compressed) plus the Google tags it loads |
-| Meta Pixel (`fbevents.js`) | ~77 ms | Loaded by GTM, 104 KB |
-| PostHog | small | Still loads `surveys.js` (52 KB) and `dead-clicks-autocapture.js` |
-| Zoho SalesIQ | deferred | Loads about 10 s after page load; not a lab cost |
+| vlx.ai first-party JS | ~1.6 s of script execution | Next.js runtime, framer-motion chunk (~116 KB), page code |
+| Google Tag Manager | ~420 ms | `gtm.js` (215 KB compressed, ~690 KB uncompressed) plus the 2 Google tags it loads |
+| Meta Pixel (`fbevents.js`) | ~70 ms | Loaded by GTM for visitors who have not declined, 104 KB |
+| PostHog | ~27 ms | Still downloads `surveys.js` (53 KB) and `dead-clicks-autocapture.js` (11 KB), see P0-3 |
+| Ahrefs Analytics | small | Loaded by GTM at Initialization |
+| Zoho SalesIQ | deferred | Loads several seconds after page load; not a lab cost |
 
-PageSpeed also flags: **12 long main-thread tasks**, render-blocking CSS (estimated saving 920 ms), 355 KiB of unused JavaScript, 43 KiB of legacy JavaScript and 5 animations that are not GPU-composited.
+PageSpeed also flags:
+- **11 long main-thread tasks.**
+- Render-blocking CSS (estimated saving 930 ms).
+- 358 KiB of unused JavaScript.
+- 43 KiB of legacy JavaScript.
+- 4 animations that are not GPU-composited.
 
 ### What we already know about INP
 
@@ -89,37 +123,42 @@ Priorities: **P0** = biggest INP impact, do first. **P1** = clear win, next spri
 
 ### P0-2. Slim down the GTM container (GTM-MFLSTQJ)
 
-**Problem.** GTM is now the only source of tags, which is correct, but the container itself is heavy:
-- `gtm.js` is about 216 KB compressed (690 KB uncompressed).
-- Built-in auto-event triggers (scroll depth, outbound clicks, form submits, video) add document-level listeners. Those run on **every tap**, so they add to INP directly.
-- Ahrefs Analytics and the Meta Pixel run as custom HTML tags.
+**Problem.** GTM is now the only source of tags, which is correct. The duplicates are gone, and so are the paused and legacy tags (versions 22–24). What is left still costs about 400 ms of mobile CPU:
+- `gtm.js` is about 215 KB compressed (about 690 KB uncompressed).
+- **GA4 enhanced measurement is on for both GA4 streams:** scroll, outbound clicks, form interactions, video, site search and file downloads. Each adds document-level listeners that run on **every tap and scroll**, so they add to INP directly.
+- **Ahrefs Analytics** is a custom HTML tag that fires on **Initialization**, the earliest possible moment, for every visitor.
+- **The Meta Pixel Base** downloads `fbevents.js` (104 KB) for every visitor who has not declined, including those who have not chosen yet. For them it sends nothing, because consent is revoked.
 
 **Fix.**
-- Audit every tag and trigger, and remove anything no report uses: auto-event listeners, legacy tags, paused tags that are still in the container.
-- Fire non-critical tags (Ahrefs Analytics, Meta Pixel, LinkedIn and similar) on **Window Loaded** or a short timer, not on **All Pages / Initialization**.
-- Load the Meta Pixel only after cookie consent, which also fixes a compliance gap.
-- Publish the pending clean-up in workspace 20: Clarity paused, Calendly duplicates, Meta base logic.
+- **GA4 enhanced measurement:** in each GA4 web stream, turn off the events no report uses. The likely candidates are form interactions, video, site search and file downloads. Keep page views. Keep scroll and outbound clicks only if someone reports on them. This is a GA4 admin setting, not a GTM change.
+- **Ahrefs Analytics:** change its trigger from Initialization to **Window Loaded**, or to a short timer like the Zoho tag. Traffic stats are unaffected.
+- **Meta Pixel:** optionally download `fbevents.js` only after "Accept", instead of loading it with consent revoked. This saves 104 KB and about 70 ms for every visitor who never accepts. It is a marketing decision: with consent revoked those visitors send nothing anyway.
 
-**Expected impact.** About 200–400 ms less main-thread work at load, and lower INP on every tap.
+**Expected impact.** Roughly 100–250 ms less main-thread work at load, and lower INP on every tap and scroll.
 
-**Owner:** Analytics (Miki publishes GTM). **Effort:** S–M.
+**Owner:** Analytics (Miki owns Ads/Meta and publishes GTM; the GA4 stream settings need GA4 admin access). **Effort:** S.
 
-### P0-3. Turn off unused PostHog features in project settings
+### P0-3. Stop PostHog from downloading unused modules (code)
 
-**Problem.** The code sets `capture_dead_clicks: false`, but the live site still downloads `dead-clicks-autocapture.js`. The PostHog project's remote settings override the code. Surveys (`surveys.js`, 52 KB) also load on every page, even though we run no surveys on the marketing site.
+**Problem.** Every page downloads `surveys.js` (53 KB) and `dead-clicks-autocapture.js` (11 KB). The settings do not explain it:
+- The PostHog project's remote config, checked live on December 14, already has **surveys off** and **dead clicks off** (`"surveys": false`, `"captureDeadClicks": false`).
+- The code also sets `capture_dead_clicks: false`.
 
-**Fix.** In the PostHog project settings for the website project:
-- Turn off dead-click autocapture.
-- Turn off surveys, unless a survey is planned.
-- Keep web-vitals capture: we use it to measure INP.
+So the downloads come from the `posthog-js` client (1.360.2) itself, not from the project settings. They happen even with "Decline": the library loads on idle for every visitor and stays opted out until "Accept".
 
-**Expected impact.** Small but free: two fewer scripts and fewer document-level listeners. No code change needed.
+**Fix (in `src/lib/posthog-client.ts`).**
+- Add `disable_surveys: true` to `posthog.init`. The marketing site runs no surveys.
+- Find which client option still triggers the dead-clicks module, and turn it off.
+- Check in the network panel that neither file loads.
+- Keep web-vitals capture (`capturePerformance.web_vitals`): we use it to measure INP.
 
-**Owner:** Whoever administers PostHog. **Effort:** XS.
+**Expected impact.** Small: two fewer scripts (64 KB) and fewer document-level listeners.
+
+**Owner:** Dev. **Effort:** XS.
 
 ### P1-1. Take framer-motion out of the shared bundle (code)
 
-**Problem.** framer-motion sits in a shared chunk (`7618-*.js`, 116 KB) that loads on every page, because the Navbar imports it. On mobile that chunk costs about 880 ms of script evaluation in the lab.
+**Problem.** framer-motion sits in a shared chunk (`7618-*.js`, 116 KB) that loads on every page, because the Navbar imports it. On mobile that chunk cost about 880 ms of script evaluation in the December 10 lab run.
 
 **Fix.**
 - Once P0-1 removes framer-motion from the Navbar, check that no other above-the-fold component on the shared layout imports it.
@@ -157,7 +196,7 @@ Priorities: **P0** = biggest INP impact, do first. **P1** = clear win, next spri
 
 ### P1-4. Load the hero image first (home)
 
-**Problem.** The home page preloads three images at the same priority: the logo (with a srcset up to 2048w for a 160 px slot), the hero video poster and the InterNACHI badge. Mobile LCP is 3.2 s.
+**Problem.** The home page preloads three images at the same priority: the logo (with a srcset up to 2048w for a 160 px slot), the hero video poster and the InterNACHI badge (still the case on December 14). Mobile LCP is 2.8 s in the lab (3.2 s on December 10).
 
 **Fix.**
 - Keep `priority` / `fetchPriority="high"` only on the hero poster.
@@ -184,7 +223,7 @@ Priorities: **P0** = biggest INP impact, do first. **P1** = clear win, next spri
 
 - **Legacy JavaScript (43 KiB).** Set a modern `browserslist` (for example `defaults and fully supports es6-module`), so Next stops shipping transforms for old browsers.
 - **Non-composited animations (5 elements).** Animate only `transform` and `opacity`. Avoid animating `height`, `width`, `top` or `box-shadow`.
-- **Cache lifetimes (160 KiB).** These are mostly third-party files (GTM, Meta, Ahrefs) whose cache lifetimes we don't control. No action beyond P0-2.
+- **Cache lifetimes (160 KiB).** These are mostly third-party files loaded by GTM (`gtm.js`, `fbevents.js`, Ahrefs) whose cache lifetimes we don't control. No action beyond P0-2.
 
 ---
 
@@ -192,8 +231,8 @@ Priorities: **P0** = biggest INP impact, do first. **P1** = clear win, next spri
 
 | # | Item | Owner | Effort | Main metric |
 |---|---|---|---|---|
-| 1 | P0-3 PostHog settings | PostHog admin | XS | INP |
-| 2 | P0-2 GTM container clean-up | Analytics (Miki) | S–M | INP, TBT |
+| 1 | P0-2 GA4 enhanced measurement + Ahrefs/Meta triggers | Analytics (Miki) | S | INP, TBT |
+| 2 | P0-3 PostHog client options | Dev | XS | INP |
 | 3 | P0-1 Mobile menu without framer-motion | Dev | M | INP |
 | 4 | P1-4 Hero image priority | Dev | XS | LCP |
 | 5 | P1-3 Inline CSS | Dev | S | FCP, LCP |
@@ -201,7 +240,7 @@ Priorities: **P0** = biggest INP impact, do first. **P1** = clear win, next spri
 | 7 | P1-2 CDN for HTML + Brotli | Dev / DevOps | M | TTFB, LCP |
 | 8 | P2 items | Dev | S–M | TBT, LCP |
 
-Items 1 and 2 need no deploy. Items 3–6 can ship as one PR to `dev`.
+Item 1 needs no deploy (GA4 admin + GTM publish). Items 2–6 can ship as one PR to `dev`.
 
 ---
 
@@ -210,7 +249,7 @@ Items 1 and 2 need no deploy. Items 3–6 can ship as one PR to `dev`.
 None of these fixes changes the design: colors, typography, layout, copy and images stay the same. Some animations may look slightly different.
 
 **No visible change**
-- **PostHog settings and the GTM clean-up (P0-2, P0-3).** These are measurement scripts with nothing on screen. The Zoho chat widget already appears a few seconds after load, and that stays the same.
+- **GTM, GA4 and PostHog changes (P0-2, P0-3).** These are measurement scripts with nothing on screen. The Zoho chat widget already appears a few seconds after load, and that stays the same.
 - **CDN and Brotli for HTML (P1-2).** Pages only arrive faster. One non-visual caveat: cache invalidation has to be wired to the CMS, or a published change could take a while to show.
 - **Hero image priority (P1-4).** The images are the same; only the download order changes. If the logo moves to SVG, it must match the current PNG exactly. If there is no SVG, keep the PNG.
 - **Legacy JavaScript (P2-2).** Nothing visible.
