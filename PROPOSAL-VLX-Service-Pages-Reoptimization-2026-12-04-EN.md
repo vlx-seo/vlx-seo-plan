@@ -146,34 +146,16 @@ Each page lists: the keyword it targets, the metadata (current → proposed), th
 
 #### 2. `/field-operations/`
 
-**Target:** field inspection app (480/mo, KD 0) + field inspection software (70/mo, KD 0).
-**Why:** the only page that did not drop with the update (pos. 9.1 → 8.1), and "field inspection app" is the biggest unclaimed keyword on the site. The word "app" never appears on the page.
+**Target:** field inspection app (480/mo, KD 0) + field inspection software (50/mo, KD 0, CPC $112).
+**Why:** the only page that did not drop with the update (pos. 9.1 → 8.1), and "field inspection app" is the biggest unclaimed keyword on the site. Its SERP mixes business software with gig-work apps, so the page pairs it with "field inspection software" (100% B2B SERP) and states from the first sentence that VLX is for operations teams.
 
 | Field | Current | Proposed |
 |---|---|---|
 | Title | `Field Inspection Software for Operations & Site Audits \| VLX` | `Field Inspection App & Software for Site Audits \| VLX` |
 | H1 | `Field Inspection Software for Operations & Audits` | `Field Inspection App for Operations Teams` |
-| Meta | `Field inspection software with offline inspections, free-form walkthroughs, image editing, tasks and daily activity reports. Book a demo.` | `Field inspection app and software for operations teams: offline inspections, free-form walkthroughs, photo markup, tasks and daily reports. Book a demo.` |
+| Meta | `Field inspection software with offline inspections, free-form walkthroughs, image editing, tasks and daily activity reports. Book a demo.` | `Field inspection app and software for operations teams: offline inspections, AI walkthroughs, photo markup, work orders and daily reports. Book a demo.` |
 
-**H2 changes:**
-- "The Old Way vs. The VLX Way" → **"Paper forms vs. a field inspection app"**.
-- "Field Inspection Software for Boots on the Ground" → **"A field inspection app that works offline"**.
-
-**Industry-only sections:**
-- **"Daily activity reports from the field"**: what the supervisor receives at the end of each shift.
-- **"From work order to closed task"**: how a finding becomes an assigned task with a due date.
-
-**FAQ to add:**
-- "Is VLX a field inspection app or web software?" (both: iOS, Android and web).
-- "Can I use the field inspection app without a signal?"
-
-**Intro:** the first paragraph uses "field inspection app".
-
-**Hub:** links here with the anchor "inspection app".
-
-**If D2 = 301:** absorb from `/service-companies/` the per-client branding and project grouping blocks.
-
-**Schema:** name "VLX Field Inspection App", `applicationSubCategory: "Field inspection app"`.
+**Full page plan** (structure, FAQ, links, schema, supporting post): [`PLAN-VLX-Field-Operations-Page-Optimization-2026-12-14-EN.md`](PLAN-VLX-Field-Operations-Page-Optimization-2026-12-14-EN.md).
 
 ### P1
 
@@ -262,30 +244,18 @@ Each page lists: the keyword it targets, the metadata (current → proposed), th
 
 #### 6. `/vehicle/`
 
-**Target:** digital vehicle inspection software (140/mo, KD 10) + vehicle inspection app (170/mo) + car inspection app (210/mo).
-**Why:** 7.8K impressions, pos. 52 (43 → 76 after the update). The SERP is repair-shop software. VLX is strong with fleets, dealers and lenders, and the page never says "app" or "DVI".
+**Target:** vehicle inspection app (170/mo, KD 2) + car inspection app (210/mo, KD 7) + vehicle inspection mobile app (210/mo, KD 7), all on the same fleet-and-business SERP. "digital vehicle inspection software" (170/mo, KD 13) stays as a secondary term in the body and FAQ.
+**Why:** 7.8K impressions, pos. 52 (43 → 76 after the update). The "digital vehicle inspection software" SERP is 100% auto repair shops (customer repair approvals), a workflow VLX does not offer. The "vehicle inspection app" SERP is fleets and businesses, where VLX fits. The page never says "app" or "DVI".
 
 | Field | Current | Proposed |
 |---|---|---|
-| Title | `Digital Vehicle Inspection Software for Fleets & Dealers \| VLX` (62) | `Digital Vehicle Inspection Software & DVI App \| VLX` |
-| H1 | `Digital Vehicle Inspection Software` | `Digital Vehicle Inspection Software for Fleets & Dealers` |
-| Meta | `Digital vehicle inspection software with GPS-stamped photos, damage documentation and branded reports – offline-ready for fleets and dealers. Book a demo.` | `Digital vehicle inspection software and DVI app for fleets, dealers and lenders: GPS-stamped photos, damage markup and condition reports. Book a demo.` |
+| Title | `Digital Vehicle Inspection Software for Fleets & Dealers \| VLX` (62) | `Vehicle Inspection App & Software for Fleets \| VLX` |
+| H1 | `Digital Vehicle Inspection Software` | `Vehicle Inspection App for Fleets, Dealers & Lenders` |
+| Meta | `Digital vehicle inspection software with GPS-stamped photos, damage documentation and branded reports – offline-ready for fleets and dealers. Book a demo.` | `Vehicle inspection app for fleets, dealers and lenders: GPS-stamped photos, damage markup, offline capture and branded condition reports. Book a demo.` |
 
-**H2 changes:**
-- "Why Vehicle Teams Need VLX" → **"A vehicle inspection app for fleets, dealers and lenders"**.
-- New H2 **"Car inspection app for condition reports"**.
+**Full page plan** (structure, FAQ, links, schema, supporting post): [`PLAN-VLX-Vehicle-Page-Optimization-2026-12-14-EN.md`](PLAN-VLX-Vehicle-Page-Optimization-2026-12-14-EN.md).
 
-**Industry-only sections:**
-- **"Fleet, dealer and lender workflows"**: pre-trip and fleet checks, dealer condition reports, floorplan audits for lenders with KYPiT.
-- **"Damage documentation that holds up"**: GPS-stamped photos, photo markup, a locked record.
-
-**FAQ to add:**
-- "What is a DVI (digital vehicle inspection)?"
-- "Is there a vehicle inspection app for iPhone and Android?"
-
-**Links in:** the truck inspection, CDL pre-trip and pre-purchase inspection checklists.
-
-**Schema:** name "VLX Digital Vehicle Inspection Software", `applicationSubCategory: "Digital vehicle inspection software"`.
+**Schema:** name "VLX Vehicle Inspection App", `applicationSubCategory: "Vehicle inspection app"`.
 
 #### 7. `/quality/`
 
