@@ -4,7 +4,7 @@ December 14, 2026
 
 **Scope.** This plan covers behavior, legal requirements and who does what. It has **no visual proposals**: the design and the component of the banner and the preference center belong to Hans (PR #205, merged into `dev` on December 14). Where a requirement below affects the banner, it says *what* the banner must do, never how it should look.
 
-**Not legal advice.** The legal points below are a summary of the rules as we understand them, to prepare the conversation with the lawyer. The open questions are in the lawyer document (`LEGAL-REVIEW-VLX-US-cookie-opt-out-2026-12-11-EN.md`).
+**No lawyer: Termly is our legal tool.** VLX has no lawyer for this. The legal texts come from Termly, generated from the answers VLX gives in its questionnaire, so **the legal decisions in this plan are VLX's**, made through those answers (open decisions in Part 4). The legal points below summarize the rules as we understand them, to make those decisions. Termly isn't a law firm and its policies aren't legal advice: if a decision is unclear, Termly's help center and support are the first place to ask.
 
 ## Goal
 
@@ -23,14 +23,15 @@ December 14, 2026
 | **SEO (us)** | Consent logic by region, legal requirements, policy texts, GA4, measurement, documentation |
 | **Christophe** | Server side: the visitor's country |
 | **Miky** | Meta and Google Ads tags in GTM |
-| **Lawyer** | Validates the opt-out model and the open questions |
+| **Hans and David** | Termly: questionnaire answers, publishing, settings |
+| **VLX decision maker (Joseph)** | Takes the open decisions in Part 4 |
 | **Joseph** | Owner of the idea; confirms the category split |
 
 ## Key dates
 
 | Date | What |
 |---|---|
-| December 16 | Lawyer's answers |
+| December 16 | Open decisions taken (Part 4) and Termly answers updated |
 | December 18 | Last day to merge into `dev` |
 | December 21 to January 4 | Code freeze |
 | After January 4 | Fallback if legal or the server side isn't ready |
@@ -98,7 +99,7 @@ Don't add an X to the **main banner** in the rest of the world unless it records
 - The browser can guess the country from its time zone. That works most of the time, but:
   - it is a guess about the device, not about the visitor;
   - some browsers report UTC on purpose (privacy modes, Tor);
-  - it isn't the method lawyers and regulators expect.
+  - it isn't the standard method that consent platforms use and regulators expect.
 - The standard method, used by consent platforms (Termly, OneTrust, Cookiebot), is **the country of the visitor's IP address**. The site can't get it alone: it needs the infrastructure in front of the app.
 
 **What is asked of Christophe** (details in `TICKET-VLX-visitor-country-for-cookie-consent-2026-12-11-EN.md`):
@@ -123,7 +124,7 @@ Don't add an X to the **main banner** in the rest of the world unless it records
 **Legal points:**
 - **An IP address is personal data under GDPR.** Using it to know the country, in order to apply the right privacy law, is a legitimate and expected use. Keep it minimal: the IP isn't stored, only the country. Add a line to the Privacy Policy: "We use your IP address to determine your approximate country, so we can apply the privacy choices that correspond to your region."
 - **The `vlx-geo` cookie is strictly necessary** (it's used to comply with the law) and needs no consent. List it in the Cookie Policy under "Strictly necessary".
-- **VPNs:** a European visitor using a US VPN would get the US model. This is accepted industry practice, and the visitor can still opt out. Worth mentioning to the lawyer.
+- **VPNs:** a European visitor using a US VPN would get the US model. This is accepted industry practice, and the visitor can still opt out (decision D5).
 - **All US states are treated the same,** which covers California and the other states with privacy laws.
 
 ## 1.3 Termly (Hans and David)
@@ -132,7 +133,7 @@ Fixes from the audit, in priority order:
 
 | # | Fix | Priority |
 |---|---|---|
-| T1 | Resolve the "sell/share" contradiction: the questionnaire answer and the policy text must match the lawyer's answer | High |
+| T1 | Resolve the "sell/share" contradiction: the questionnaire answer and the policy text must match decision D1 | High |
 | T2 | Turn off Termly's own consent banner (enabled in 7 regions, configured as opt-in with no GPC). The site uses Hans's banner; two banners must never load, and Termly's settings shouldn't describe a banner we don't use | High |
 | T3 | Add the missing tools to the Privacy Policy: PostHog (including session recordings and heatmaps), Google Ads, Meta Pixel, OpenAI Ads pixel, Zoho SalesIQ, Calendly, YouTube, Cloudflare Turnstile, Ahrefs Web Analytics, Amazon SES, Slack | High |
 | T4 | Complete the Cookie Policy: scan the whole site (depth 0 and 0 sitemap URLs today), classify the 6 Zoho cookies, and add the cookies the scanner can't see because they only appear after "Accept" (GA4, PostHog, Google Ads, Meta, OpenAI), plus `vlx-cookie-consent` and `vlx-geo` | High |
@@ -153,7 +154,7 @@ Proposed in the December 9 Google Doc, adjusted to Hans's names:
 - Section 5 of the Privacy Policy: how the banner works, by region; "Cookie Preferences" (Hans's name) in place of "Cookie settings".
 - The IP-country line from 1.2.
 - Section 12: "We honor Global Privacy Control (GPC)".
-- Section 13: replace "have not sold or shared" with the disclosure of what is shared and with whom (if the lawyer confirms it applies).
+- Section 13: replace "have not sold or shared" with the disclosure of what is shared and with whom (if decision D1 is "yes").
 
 ## 1.5 Tags and measurement
 
@@ -192,7 +193,7 @@ PostHog session recordings stay off until the visitor turns them on.
 - **With GPC:** Marketing appears off and locked, with a line saying the signal was honored. California's regulations encourage showing this.
 
 **Footer:**
-- **"Your Privacy Choices"** (or "Do Not Sell or Share My Personal Information") instead of "Cookie Preferences", with the official CPPA opt-out icon if the lawyer recommends it.
+- **"Your Privacy Choices"** (or "Do Not Sell or Share My Personal Information") instead of "Cookie Preferences", with the official CPPA opt-out icon if VLX decides to use it (D3).
 - It opens the new **Your Privacy Choices** page (below), not just the panel, so it also works without JavaScript and can be linked from the Privacy Policy.
 - Keep "Privacy Policy" and "Cookie Policy".
 
@@ -223,7 +224,7 @@ This is today's model: Hans's PR #205 already covers most of it.
 **Footer:** "Privacy Policy", "Cookie Policy" and "Cookie Preferences". ✓ already there. Withdrawing consent is as easy as giving it.
 
 **Other requirements:**
-- **Proof of consent.** GDPR asks the company to be able to show that a visitor consented. Today the choice is stored only in the visitor's browser. Ask the lawyer whether that's enough, or whether choices should be logged (anonymous ID, date, choice, banner version).
+- **Proof of consent.** GDPR asks the company to be able to show that a visitor consented. Today the choice is stored only in the visitor's browser. Decide whether that's enough, or whether choices should be logged (anonymous ID, date, choice, banner version).
 - **Renewing the choice.** Ask again after 6 to 12 months (a common recommendation, for example the CNIL suggests 6 months), and whenever new categories or tools are added.
 - **GPC outside the US:** not required. Recommended to treat it as "Reject Marketing" anyway, so the behavior is the same everywhere.
 
@@ -256,24 +257,37 @@ This is today's model: Hans's PR #205 already covers most of it.
 | **The DSAR and opt-out forms only collect requests;** they don't change anything on the site | Each request is handled by hand | Define who handles them and the deadline (2.1) |
 | **The documents are shown in an iframe** (`app.termly.io`) | The "Last updated" date and the content depend on Termly. The pages need `app.termly.io` in the site's CSP (done in #205) | No change needed |
 | **Plan and permissions:** "Code Snippet" is marked PRO+; Domain Rules need an admin; Lau's guest account can't see the plan, users or the DSAR email | Some fixes can only be made by Hans or David | Send them the T1–T12 list |
-| **"Sell/share" is controlled in two places** (the questionnaire and DSAR Settings) | They can contradict each other, as they do today | Fix both from the lawyer's answer (T1) |
+| **"Sell/share" is controlled in two places** (the questionnaire and DSAR Settings) | They can contradict each other, as they do today | Fix both from decision D1 (T1) |
 
 ---
 
 # Part 4. Steps
 
+## Open decisions (VLX)
+
+With no lawyer, these are business decisions. Each one ends up as an answer in Termly's questionnaire or settings, or in the site code.
+
+| # | Decision | Where it lands |
+|---|---|---|
+| D1 | Does VLX "sell or share" personal information? Pixels for targeted advertising usually count as "sharing" under the CCPA, which applies above certain thresholds (such as revenue or the number of California residents) | Termly questionnaire and DSAR Settings (T1); section 13 of the Privacy Policy |
+| D2 | Go or no-go for the US opt-out model | This plan |
+| D3 | Footer label ("Your Privacy Choices" or "Do Not Sell or Share") and whether to use the official opt-out icon | Footer, `/your-privacy-choices/` |
+| D4 | Proof of consent in the rest of the world: browser only, or a log of choices | Site code |
+| D5 | Accept that VPN users get the model of the VPN's country | This plan |
+| D6 | Who handles opt-out and data requests, and in how many days | `/your-privacy-choices/`, Termly DSAR |
+
 ## Done
 - [x] **December 9:** Privacy Policy changes ([Google Doc](https://docs.google.com/document/d/1ZqnDBi3TkF-LbNMQhnH9ma92EK_Nc3vF5FgXozfSR1w/edit)): measured tool inventory, draft Cookie Notice.
 - [x] **December 11:** Joseph's idea. Adjusted so that the opt-out turns off **Marketing** (what the CCPA asks for), not PostHog.
-- [x] **December 11:** lawyer document (17 questions) and country ticket for Christophe, both drafted and **not sent**.
+- [x] **December 11:** country ticket for Christophe, drafted and **not sent**. The list of legal questions drafted that day becomes the open decisions below.
 - [x] **December 14:** Hans's PR #205 on `dev`; Termly audit (read-only).
 
 ## To do
 
 | # | Step | Owner | By |
 |---|---|---|---|
-| 1 | Update the lawyer document: remove our banner screenshots, point to Hans's banner, add the Termly contradiction, proof of consent and VPNs; regenerate the PDF | SEO | Dec 15 |
-| 2 | Send it to the lawyer | Laura | Dec 15 |
+| 1 | Send the open decisions (D1–D6) to Joseph, with this plan | Laura | Dec 15 |
+| 2 | Ask Termly support what can't be solved from the questionnaire (Part 3) | Hans / David | Dec 15 |
 | 3 | Send the ticket to Christophe; ask whether the ALB already has a WAF | Laura | Dec 14 |
 | 4 | Send Hans the requirements in Part 2 and 1.1, and the T1–T12 list | Laura | Dec 15 |
 | 5 | Confirm the category split with Joseph | Laura | Dec 15 |
@@ -286,14 +300,13 @@ This is today's model: Hans's PR #205 already covers most of it.
 | 12 | Release; publish the Termly texts the same day; check live | Everyone | Dec 18 or after Jan 4 |
 | 13 | After launch: annotate GA4/Ads/Meta, compare US measurement after 2 weeks, measure opt-outs, check requests are handled | SEO | +2 weeks |
 
-**If the lawyer doesn't approve the opt-out model:** it isn't launched. Hans's opt-in for everyone stays, plus the improvements in 1.3 to 1.5.
+**If VLX decides against the opt-out model (D2):** it isn't launched. Hans's opt-in for everyone stays, plus the improvements in 1.3 to 1.5.
 
 ## Files
 
 | What | Where |
 |---|---|
 | Hans's banner and preference center | `origin/dev`, PR #205: `src/components/ui/CookieConsent.tsx`, `CookiePreferences.tsx`, `src/lib/consent.ts` |
-| Lawyer document | `Git/LEGAL-REVIEW-VLX-US-cookie-opt-out-2026-12-11-EN.md` / `.pdf` |
 | Country ticket | `Git/TICKET-VLX-visitor-country-for-cookie-consent-2026-12-11-EN.md` |
 | Privacy Policy changes (December 9) | [Google Doc](https://docs.google.com/document/d/1ZqnDBi3TkF-LbNMQhnH9ma92EK_Nc3vF5FgXozfSR1w/edit) |
 | Region logic prototype (reference only, superseded by #205) | `Git/vlx-cookie-us-optout-wt` (local branch) |
