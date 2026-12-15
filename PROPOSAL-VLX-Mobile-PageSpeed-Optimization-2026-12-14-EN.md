@@ -1,9 +1,9 @@
 # vlx.ai — Mobile PageSpeed Optimization Proposal
 
-**Date:** December 14, 2026
+**Date:** December 14, 2026 (updated December 15 after a full server and site check)
 **Scope:** Mobile performance on vlx.ai (Core Web Vitals: INP, LCP, TTFB)
 **Status:** Proposal. Nothing in this document has been implemented yet.
-**Last verified live:** December 14, 2026 (site build `2275c76`, GTM container version 24, PostHog remote config, `master` code).
+**Last verified live:** December 15, 2026 (284 sitemap URLs, site build `2275c76`, GTM container version 24, PostHog remote config, `master` code).
 
 ---
 
@@ -13,11 +13,12 @@ The duplicate measurement tags are gone. Since release #200 (December 8, which i
 
 It did not fix mobile on its own. In the lab on December 14, the home page scores **85 on mobile** and oil & gas **83**. Total Blocking Time on oil & gas is still 580 ms. On December 10, Google's real-user data failed on **INP (305 ms; the target is 200 ms or less)**. Desktop passes.
 
-What is left breaks down into three causes:
+What is left breaks down into four causes:
 
-1. **GTM is still the heaviest third party, even with no duplicates.** It takes about 400–420 ms of mobile CPU on every page. The cost comes from what runs inside the container: GA4 enhanced-measurement listeners, the Meta Pixel and Ahrefs.
-2. **Our own JavaScript is heavier than GTM.** The mobile menu and the animation library run on every page and slow down taps.
-3. **The first load is slow.** The server takes about 1 s to respond, render-blocking CSS adds an estimated 0.9 s, and the page markup is large.
+1. **The site sends key content hidden and waits for JavaScript to show it.** The home video card arrives shrunken and semi-transparent. On 147 of the 284 sitemap URLs, the H1 arrives fully transparent. On a slow phone this delays what the visitor sees.
+2. **GTM is still the heaviest third party, even with no duplicates.** It takes about 400–420 ms of mobile CPU on every page. The cost comes from what runs inside the container: GA4 enhanced-measurement listeners, the Meta Pixel and Ahrefs.
+3. **Our own JavaScript is heavy too.** The mobile menu is slow to respond on every page, and the home page never goes idle because of decorative animations.
+4. **The first load is slow, but not because of the server.** The server answers almost instantly on 281 of 284 URLs. The delay comes from distance and connection setup with no CDN in front of the HTML, plus render-blocking CSS and large markup.
 
 This proposal lists the fixes in priority order, with an owner for each.
 
@@ -91,6 +92,34 @@ PageSpeed also flags:
 - 43 KiB of legacy JavaScript.
 - 4 animations that are not GPU-composited.
 
+### Server and site check (December 15)
+
+**The server is healthy.**
+- All 284 sitemap URLs return 200.
+- 281 are served from the Next.js cache, with a median response of 111 ms on an open connection. That is about one network round trip, so server processing is close to zero.
+- HTTP/2, TLS 1.3 and one-year caching on the JS, CSS and font files are all in place.
+- 40 above-the-fold images tested on 9 pages: no errors and no hangs.
+
+**What does slow pages down:**
+
+| Finding | Where | Fix |
+|---|---|---|
+| Main content sent hidden until JavaScript runs | Home video card; H1 on 147 URLs | P0-4 |
+| Decorative animations that never stop | Home | P1-5 |
+| No CDN in front of the HTML; every new visitor pays the full connection cost | All pages | P1-2 |
+| 3 pages rebuilt on every visit (median 412 ms, up to 649 ms) | `/blog/`, `/home-inspection-software/blog/`, `/about-us/contact/` | P1-6 |
+| 1.2 MB hero video requested on phones | `/home-inspection-software/` | P2-2 |
+
+**How much is ours and how much is third-party.** Median Total Blocking Time of 5 runs per variant, with a 4× CPU slowdown and slow 4G:
+
+| Page | All scripts | Without third parties |
+|---|---|---|
+| Oil & gas | 4.2 s | 1.8 s |
+| Home inspection software | 3.5 s | 2.1 s |
+| Blog | 4.7 s | 1.4 s |
+
+This test is much harsher than PageSpeed, so **compare the two columns with each other, not with PageSpeed scores**. Third parties add between 40% and 70% of the blocking time, and the rest is our own code. The home page is not in the table: it was so busy that GTM had not started by the end of the test window, so the two variants were not comparable.
+
 ### What we already know about INP
 
 The A/B lab test from December 1 (mobile emulation, 4× CPU slowdown) gave these results on oil & gas:
@@ -158,6 +187,21 @@ So the downloads come from the `posthog-js` client (1.360.2) itself, not from th
 
 **Owner:** Dev. **Effort:** XS.
 
+### P0-4. Send the main content visible from the server (code)
+
+**Problem.** Two patterns hide content until JavaScript loads:
+
+1. **Home video card (`VideoShowcase.tsx`).** The server always sends the desktop version, at 40% opacity and 70% size. `useIsMobile()` only detects a phone after JavaScript runs, and then React removes the card and inserts the mobile version. The image downloads in about 1 s but reaches its final state much later. In the slow-phone test, this pushed LCP from about 2 s to about 12 s in most runs. A comment in the code says the image must paint at full opacity on the first frame. That is not what happens.
+2. **H1 and intro text on 147 of 284 URLs.** They are sent with `opacity: 0` and fade in once JavaScript runs. This affects `/pricing/`, `/product/`, `/demo/`, `/features/`, `/blog/` and its posts, and `/checklists/`, among others. The featured image on `/blog/` has the same problem: it downloaded in about 2.8 s and appeared at about 6 s.
+
+**Fix.**
+- Home card: render one version, visible from the start, and apply the desktop scroll effect only after mount on wide screens. Do not swap components with `useIsMobile()`.
+- Remove the entrance fade (`FadeIn`, or `motion.div` with `initial={{ opacity: 0 }}`) from everything above the fold. Keep it below the fold.
+
+**Expected impact.** The main content shows as soon as the HTML and CSS arrive. We expect this to be the largest LCP gain on slow phones, and it is a small change. The gain has to be confirmed on `dev`.
+
+**Owner:** Dev. **Effort:** S.
+
 ### P1-1. Take framer-motion out of the shared bundle (code)
 
 **Problem.** framer-motion sits in a shared chunk (`7618-*.js`, 116 KB) that loads on every page, because the Navbar imports it. On mobile that chunk cost about 880 ms of script evaluation in the December 10 lab run.
@@ -171,21 +215,26 @@ So the downloads come from the `posthog-js` client (1.360.2) itself, not from th
 
 **Owner:** Dev. **Effort:** M.
 
-### P1-2. Cut server response time (infrastructure)
+### P1-2. Put a CDN in front of the HTML (infrastructure)
 
-**Problem.** The real-user TTFB on mobile is 1.0 s. The HTML is served with `Cache-Control: s-maxage=31536000`, but no CDN caches it: CloudFront only sits in front of `static-marketing.vlx.ai`, not `vlx.ai`. It is compressed with gzip, not Brotli.
+**Problem.** Real-user TTFB on mobile is 1.0–1.1 s, although the server itself answers almost instantly. The time goes into distance and connection setup (DNS, TCP, TLS), plus redirects when a link is not the final URL. `vlx.ai` is served from one AWS region (Ohio) with no CDN: CloudFront only sits in front of `static-marketing.vlx.ai`. The HTML is compressed with gzip, not Brotli.
+
+Optimized images (`/_next/image`) have the same gap. In the test, 10 of 40 images had to be generated on first request, with a median of 1.0 s and up to 2.2 s.
 
 **Fix.**
-- Put CloudFront (or the existing CDN) in front of `vlx.ai` HTML, with on-demand invalidation from the existing Payload revalidation hook.
+- Put CloudFront in front of `vlx.ai` for HTML and `/_next/image`, with on-demand invalidation from the existing Payload revalidation hook.
 - Enable Brotli for HTML.
+- Point internal links and ads at the final URL (`https://vlx.ai/.../`, with the trailing slash). Each redirect adds at least one extra round trip.
 
-**Expected impact.** TTFB could drop from about 1 s to well under 0.3 s for cached pages, which lowers FCP and LCP by about the same amount.
+More server capacity would not fix this: the servers are not the bottleneck.
+
+**Expected impact.** Lower TTFB, and with it FCP and LCP, mostly for visitors far from Ohio. The exact gain has to be measured after launch.
 
 **Owner:** Dev / DevOps. **Effort:** M.
 
 ### P1-3. Remove render-blocking CSS
 
-**Problem.** Three CSS files block the first paint. PageSpeed estimates 920 ms of savings on mobile.
+**Problem.** Three CSS files block the first paint. The main one is 172 KB (about 23 KB compressed), and it comes from a second host (`static-marketing.vlx.ai`), so the browser opens another connection before it can paint. PageSpeed estimates 920 ms of savings on mobile.
 
 **Fix.**
 - Try Next.js `experimental.inlineCss` (available in Next 15.4), which inlines the CSS into the HTML.
@@ -202,20 +251,53 @@ So the downloads come from the `posthog-js` client (1.360.2) itself, not from th
 
 **Fix.**
 - Keep `priority` / `fetchPriority="high"` only on the hero poster.
-- Remove `priority` from the logo and the badge.
+- Remove `priority` from the logo.
+- Add `loading="lazy"` to the InterNACHI badge in `VlxHomeBanner.tsx`. It is a plain `<img>` without it, so it gets preloaded.
 - Serve the logo as an SVG or with `unoptimized` fixed sizes, so it doesn't need a large srcset.
 
-**Expected impact.** The hero image arrives sooner. Home mobile LCP target: under 2.5 s in the lab.
+**Expected impact.** The hero image arrives sooner. This only pays off together with P0-4, because today the image downloads early but is shown late. Home mobile LCP target: under 2.5 s in the lab.
 
 **Owner:** Dev. **Effort:** XS.
 
-### P2-1. Reduce page weight and DOM size
+### P1-5. Stop the home page's decorative animations when nobody sees them (code)
 
-**Problem.** The home HTML is about 430 KB: about 346 KB of markup plus the React Server Components payload. It has about 2,100 elements and 92 images, many of them mega-menu thumbnails rendered on every page.
+**Problem.** The home page never goes idle. With nobody touching it, it keeps the main thread about 20% busy on a desktop-class CPU and more than 90% busy with the 4× slowdown (headless test browser; a real phone with a GPU may be lower). The oil & gas and home inspection software pages sit near zero in the same test. Several animations run at once, on every frame, even off-screen:
+- `AIRoadmapTeaser.tsx`: three blurred orbs and six floating dots.
+- `InfiniteSlider.tsx`: the client logo carousel.
+- `FeaturesAccordion.tsx`: two floating cards that are hidden on mobile but still animate.
+
+Turning off any single one changes almost nothing. They have to be fixed together.
 
 **Fix.**
-- Render mega-menu images and panels only when the menu opens on desktop.
+- Pause them when off-screen (IntersectionObserver), and do not run the hidden cards on mobile.
+- Move the logo carousel and the orbs to CSS `transform` keyframes.
+- On mobile, leave the orbs and dots static.
+
+**Expected impact.** With the browser's "reduce motion" setting on, idle CPU fell by about two thirds (198 → 68 ms per second). That means less battery use and more room for other scripts. **It did not make menu taps faster in the test** (408 vs 432 ms), so this does not replace P0-1.
+
+**Owner:** Dev. **Effort:** S–M.
+
+### P1-6. Cache the three pages that are rebuilt on every visit (code)
+
+**Problem.** `/blog/` and `/home-inspection-software/blog/` use `dynamic = "force-dynamic"` and load up to 500 complete posts from the CMS each time. `/about-us/contact/` is rebuilt because it reads the `subject` URL parameter on the server.
+
+**Fix.**
+- Blog pages: request only the fields the cards need. This is safe to do right away.
+- Then cache them with on-demand revalidation. `/blog/` is already in the revalidation list. First check on `dev` that a published post appears on every running server, because an earlier caching change was reverted.
+- Contact: read `subject` in the browser, so the page can be static.
+
+**Expected impact.** These pages go from about 400 ms to about 110 ms of response time.
+
+**Owner:** Dev. **Effort:** S.
+
+### P2-1. Reduce page weight and DOM size
+
+**Problem.** The home HTML is about 430 KB: about 346 KB of markup plus the React Server Components payload. It has about 2,100 elements and 92 images. Of those, 40 are client logos (20 logos, duplicated by the carousel) and 21 are integration logos. The "Trusted by" section alone is about 79 KB of HTML. `/whats-new/` is even heavier, at 477 KB.
+
+**Fix.**
+- Serve the client and integration logos with one fixed size each, instead of a long list of sizes, and duplicate the carousel logos in the browser rather than in the HTML.
 - Lazy-render long below-the-fold sections.
+- Paginate or collapse older entries in `/whats-new/`.
 
 **Expected impact.** Less HTML to download and parse, and faster hydration.
 
@@ -223,6 +305,7 @@ So the downloads come from the `posthog-js` client (1.360.2) itself, not from th
 
 ### P2-2. Smaller items
 
+- **Hero video on `/home-inspection-software/` (1.2 MB).** `HeroLoop.tsx` uses `preload="auto"`. On phones, show the poster first and load the video after the page has finished loading, or ship a smaller mobile file.
 - **Legacy JavaScript (43 KiB).** Set a modern `browserslist` (for example `defaults and fully supports es6-module`), so Next stops shipping transforms for old browsers.
 - **Non-composited animations (5 elements).** Animate only `transform` and `opacity`. Avoid animating `height`, `width`, `top` or `box-shadow`.
 - **Cache lifetimes (160 KiB).** These are mostly third-party files loaded by GTM (`gtm.js`, `fbevents.js`, Ahrefs) whose cache lifetimes we don't control. No action beyond P0-2.
@@ -233,16 +316,19 @@ So the downloads come from the `posthog-js` client (1.360.2) itself, not from th
 
 | # | Item | Owner | Effort | Main metric |
 |---|---|---|---|---|
-| 1 | P0-2 GA4 enhanced measurement + Ahrefs/Meta triggers | Analytics (Miki) | S | INP, TBT |
-| 2 | P0-3 PostHog client options | Dev | XS | INP |
-| 3 | P0-1 Mobile menu without framer-motion | Dev | M | INP |
-| 4 | P1-4 Hero image priority | Dev | XS | LCP |
-| 5 | P1-3 Inline CSS | Dev | S | FCP, LCP |
-| 6 | P1-1 framer-motion out of shared bundle | Dev | M | INP, TBT |
-| 7 | P1-2 CDN for HTML + Brotli | Dev / DevOps | M | TTFB, LCP |
-| 8 | P2 items | Dev | S–M | TBT, LCP |
+| 1 | P0-4 Main content visible from the server | Dev | S | LCP |
+| 2 | P0-2 GA4 enhanced measurement + Ahrefs/Meta triggers | Analytics (Miki) | S | INP, TBT |
+| 3 | P0-3 PostHog client options | Dev | XS | INP |
+| 4 | P0-1 Mobile menu without framer-motion | Dev | M | INP |
+| 5 | P1-4 Hero image priority | Dev | XS | LCP |
+| 6 | P1-5 Home decorative animations | Dev | S–M | CPU, battery |
+| 7 | P1-6 Cache the three uncached pages | Dev | S | TTFB |
+| 8 | P1-3 Inline CSS | Dev | S | FCP, LCP |
+| 9 | P1-1 framer-motion out of shared bundle | Dev | M | INP, TBT |
+| 10 | P1-2 CDN for HTML and images + Brotli | Dev / DevOps | M | TTFB, LCP |
+| 11 | P2 items | Dev | S–M | TBT, LCP |
 
-Item 1 needs no deploy (GA4 admin + GTM publish). Items 2–6 can ship as one PR to `dev`.
+Item 2 needs no deploy (GA4 admin + GTM publish). Items 1 and 3–9 are code changes that go to `dev`. Ship them in small PRs, so each result can be measured.
 
 ---
 
@@ -257,13 +343,15 @@ None of these fixes changes the design: colors, typography, layout, copy and ima
 - **Legacy JavaScript (P2-2).** Nothing visible.
 
 **Subtle animation differences (to be reviewed)**
+- **Main content visible from the start (P0-4).** Headings above the fold no longer fade in on load; they are simply there. On mobile, the home video card no longer grows into place.
+- **Home decorative animations (P1-5).** On mobile, the background orbs and dots stay still. The logo carousel keeps moving while it is on screen.
 - **Mobile menu (P0-1).** The menu still opens and closes with an animation, but in CSS instead of framer-motion. Done well it looks the same; the speed or easing may differ slightly.
 - **Scroll entrance animations (P1-1).** This is where a difference is most likely. Fade and slide-in effects move to CSS, with similar but not necessarily identical timing. On mobile this was already done in PR #106 with no visible difference. Desktop can keep framer-motion as it is.
 - **Non-composited animations (P2-2).** Some hover and shadow effects are rebuilt with `transform`/`opacity`. Tuned well, the difference is almost invisible.
 
 **Visual risk if done wrong**
 - **Inline CSS (P1-3).** Next's built-in `inlineCss` option changes nothing visible. A hand-made "critical CSS only" split can briefly show unstyled content if something above the fold is left out. That is why the proposal starts with the built-in option.
-- **Mega-menu and below-the-fold sections (P2-1).** On desktop, mega-menu thumbnails would load when the menu opens and could take a split second to appear. Sections that render later need their space reserved, so the page does not jump (CLS).
+- **Below-the-fold sections (P2-1).** Sections that render later need their space reserved, so the page does not jump (CLS).
 
 **How we keep it safe**
 - Scope animation changes to mobile.
