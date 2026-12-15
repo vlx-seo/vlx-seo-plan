@@ -70,7 +70,7 @@ Sections marked **New** do not exist on the page today. Sections marked **Indust
 | 6 | H2 **"Car inspection app features"** | Existing ("Digital Vehicle Inspection Software for Every Workflow"), retitled | H3s: Vehicle Inspection Templates · GPS-Stamped Photo and Video Capture · Branded PDF Condition Reports · Offline Mode. |
 | 7 | H2 **"From walkaround to condition report in 4 steps"** | Existing ("How Vehicle Teams Use VLX"), retitled | Keep the 4 steps: Configure Templates · Inspect in the Field · Submit with KYPiT · Deliver Reports. |
 | 8 | H2 **"Digital vehicle inspection (DVI) for fleets and lenders, not repair shops"** | New, industry-only | 80–120 words. In auto repair, DVI means multipoint inspections sent to customers for repair approval. VLX is for condition inspections owned by fleets, dealers, insurers and lenders. Results go to your DMS, fleet management or loan origination system through the REST API and webhooks, or to Power BI. One line linking to `/features/`. |
-| 9 | H2 "Related use cases & industries" | Existing, keep | Card anchors follow §6. |
+| 9 | H2 **"Related vehicle and asset inspections"** | Existing (related links block), retitled | Four links: Transportation & Logistics · Insurance · Asset Verification · Field Operations. Lenders and insurers are also covered by the buyer sections in section 3. No full industry directory here: the "Digital Inspection Software by Industry & Use Case" heading targets the hub's keyword. |
 | 10 | H2 "Frequently Asked Questions" | Existing, edited | See §5. |
 | 11 | H2 **"Start your first vehicle inspection in VLX"** | Existing ("Ready to Modernize Vehicle Inspections?"), retitled | Closing CTA. |
 
@@ -102,6 +102,7 @@ All FAQs stay in the `FAQPage` JSON-LD with the same text as on the page.
 
 **Out of this page:**
 - `/financial-institutions/` and `/insurance/` from section 3; `/app/kypit/` from section 5; `/features/` (one line) from section 8; `/pricing/` from the closing CTA.
+- Section 9, "Related vehicle and asset inspections": `/transportation-logistics/`, `/insurance/`, `/asset-verification/` and `/field-operations/`, all under `/digital-inspections-software/`.
 
 ## 7. Schema
 
@@ -146,7 +147,7 @@ All FAQs stay in the `FAQPage` JSON-LD with the same text as on the page.
 
 - [ ] Title, H1 and meta (§3)
 - [ ] Intro rewritten with "vehicle inspection app" in the first sentence
-- [ ] H2s retitled (sections 2, 4, 6, 7 and 11)
+- [ ] H2s retitled (sections 2, 4, 6, 7, 9 and 11)
 - [ ] New sections 3, 5 and 8
 - [ ] "More Than Software – A Connected Platform" block removed
 - [ ] FAQ per §5, visible and in `FAQPage`

@@ -67,7 +67,7 @@ Sections marked **New** do not exist on the page today. Sections marked **Indust
 | 8 | H2 **"How a field inspection runs in VLX"** | Existing ("From Assignment to Report in 4 Steps"), retitled | Keep the 4 steps: Assign Tasks · Capture Offline · Sync & Validate · Deliver Reports. |
 | 9 | H2 **"Client-branded reports and project grouping"** | New, only if D2 = 301 (see §7) | Absorbs from `/service-companies/` the client-branded reports, project grouping and per-client throughput dashboards (Power BI / Metabase). |
 | 10 | H2 "Frequently Asked Questions" | Existing, edited | See §5. |
-| 11 | H2 "Related use cases & industries" | Existing, keep | Card anchors follow §6. |
+| 11 | H2 **"Field inspections by industry"** | Existing (related links block), retitled | Six links: Oil & Gas · Construction · Mining · Manufacturing · Transportation & Logistics · Vehicle Inspections. Destinations in §6. No full industry directory here: the "Digital Inspection Software by Industry & Use Case" heading targets the hub's keyword. |
 | 12 | H2 "Equip your field teams with VLX" | Existing, keep | Closing CTA. |
 
 **Keyword use in the body:** "field inspection app" in the intro, in sections 2, 3 and 5 and in two FAQs. "field inspection software" in section 2 and in one FAQ. Do not use "digital inspection software" in the body or H2s (it belongs to the hub).
@@ -96,7 +96,8 @@ All FAQs stay in the `FAQPage` JSON-LD with the same text as on the page.
 **Out of this page:**
 - One line to `/features/` inside section 5 (no separate "connected platform" block).
 - `/pricing/` from the closing CTA.
-- `/app/kypit/` from the photo-evidence text, anchor "photo validation with KYPiT".
+- `/app/kypit/` from section 2, next to the photo-evidence text, anchor "Photo validation with KYPiT".
+- Section 11, "Field inspections by industry": `/oil-and-gas/`, `/construction/`, `/mining/`, `/manufacturing/`, `/transportation-logistics/` and `/vehicle/` (anchor "Vehicle Inspections"), all under `/digital-inspections-software/`.
 
 ## 7. Dependency: `/service-companies/` (decision D2)
 
@@ -148,10 +149,11 @@ The current `description` ("…GPS tracking, and centralized reporting dashboard
 - [ ] Title, H1 and meta (§3)
 - [ ] Intro rewritten with "field inspection app" in the first sentence
 - [ ] New H2 "What is a field inspection app?"
-- [ ] H2s retitled (sections 3, 5 and 8)
+- [ ] H2s retitled (sections 3, 5, 8 and 11)
 - [ ] New sections 6 and 7
 - [ ] Section 9 if D2 = 301
 - [ ] FAQ per §5, visible and in `FAQPage`
 - [ ] `SoftwareApplication` and `Service` per §9
+- [ ] "Field inspections by industry" block with its six links (section 11)
 - [ ] Internal links in and out per §6
 - [ ] Comparison post per §8
