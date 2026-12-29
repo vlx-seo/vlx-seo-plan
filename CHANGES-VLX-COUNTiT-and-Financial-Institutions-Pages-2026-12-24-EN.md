@@ -1,7 +1,7 @@
 # Changes: COUNTiT and Financial Institutions pages
 
 **Date:** December 24, 2026 (updated December 28, 2026)
-**Pull requests:** [Visualogyx/VLX-Marketing#235](https://github.com/Visualogyx/VLX-Marketing/pull/235), merged into `dev`, plus a follow-up from branch `seo/financial-restore-keyword` that keeps the original Financial Institutions keyword
+**Pull requests:** [Visualogyx/VLX-Marketing#235](https://github.com/Visualogyx/VLX-Marketing/pull/235), merged into `dev`, plus a follow-up from branch `seo/home-inspection-urls-and-financial-keyword` that keeps the original Financial Institutions keyword
 **Status:** follow-up pending review, nothing live yet. This document shows the pages with both applied
 **Based on:** pages 15 and 16 of the [service pages proposal](PROPOSAL-VLX-Service-Pages-Reoptimization-2026-12-04-EN.md)
 
@@ -177,7 +177,7 @@ No URLs, redirects or analytics labels changed.
 ## 8. Next steps
 
 - [x] Merge pull request #235 into `dev`
-- [ ] Merge the follow-up from `seo/financial-restore-keyword` before the next release
+- [ ] Merge the follow-up from `seo/home-inspection-urls-and-financial-keyword` before the next release
 - [ ] Review both pages on the dev site, on desktop and mobile
 - [ ] After release, check that the Google Play buttons open the COUNTiT listing on vlx.ai
 - [ ] After release, request indexing for both URLs in Search Console
