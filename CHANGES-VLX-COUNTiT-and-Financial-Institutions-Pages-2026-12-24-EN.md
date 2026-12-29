@@ -1,22 +1,22 @@
 # Changes: COUNTiT and Financial Institutions pages
 
 **Date:** December 24, 2026 (updated December 28, 2026)
-**Pull request:** [Visualogyx/VLX-Marketing#235](https://github.com/Visualogyx/VLX-Marketing/pull/235), branch `seo/countit-financial-reoptimize` into `dev`
-**Status:** merged into `dev`, not live yet
+**Pull requests:** [Visualogyx/VLX-Marketing#235](https://github.com/Visualogyx/VLX-Marketing/pull/235), merged into `dev`, plus a follow-up from branch `seo/financial-restore-keyword` that keeps the original Financial Institutions keyword
+**Status:** follow-up pending review, nothing live yet. This document shows the pages with both applied
 **Based on:** pages 15 and 16 of the [service pages proposal](PROPOSAL-VLX-Service-Pages-Reoptimization-2026-12-04-EN.md)
 
 | Page | URL (no change) | Main keyword |
 |---|---|---|
 | COUNTiT | https://vlx.ai/digital-inspections-software/app/countit/ | AI object counting app |
-| Financial Institutions | https://vlx.ai/digital-inspections-software/financial-institutions/ | field exam software (can be replaced, see [section 4](#4-alternative-keywords-for-financial-institutions)) |
+| Financial Institutions | https://vlx.ai/digital-inspections-software/financial-institutions/ | virtual field inspection software for financial institutions (no change) |
 
 ## 1. Summary
 
-- **Each page now leads with its own keyword** in the title, H1, meta description and first sentence.
-- **New content:** use cases on COUNTiT; a four-step field exam and a collateral section on Financial Institutions; two new FAQs on each page.
+- **COUNTiT now leads with its keyword** in the title, H1, meta description and first sentence.
+- **Financial Institutions keeps its original keyword**, title, H1 and meta description, so the page covers every use case and not only field exams.
+- **New content:** use cases on COUNTiT; a four-step process and a collateral section on Financial Institutions; two new FAQs on each page.
 - **Bug fixed:** the Google Play buttons on the COUNTiT page lead to a 404 on the live site. They now open the correct listing.
 - **Internal links:** both pages link to the hub with the anchor "digital inspections software", and to each other.
-- **Open option:** "field exam software" describes one use case. Section 4 lists broader keywords that can replace it.
 
 ## 2. COUNTiT
 
@@ -88,29 +88,31 @@ Both store listings were also added to the page's schema (`sameAs`).
 
 ## 3. Financial Institutions
 
-### Metadata
+### Metadata: no change
 
-| Field | Before | After |
-|---|---|---|
-| Title | Virtual Field Inspection Software for Financial Institutions \| VLX (66) | ABL Field Exam & Collateral Inspection Software \| VLX (53) |
-| H1 | Virtual Field Inspection Software for Financial Institutions (60) | Field Exam Software for Banks and ABL Lenders (45) |
-| Meta description | Virtual field inspection software for financial institutions — KYPiT validation, tamper-evident evidence, API integration for banks and ABL. Book a demo. (153) | ABL field exam software for banks and lenders: collateral inspections, KYPiT validation, tamper-evident evidence and API integration. Book a demo. (146) |
+| Field | Text |
+|---|---|
+| Title | Virtual Field Inspection Software for Financial Institutions \| VLX (66) |
+| H1 | Virtual Field Inspection Software for Financial Institutions (60) |
+| Meta description | Virtual field inspection software for financial institutions — KYPiT validation, tamper-evident evidence, API integration for banks and ABL. Book a demo. (153) |
 
 ### Hero
 
+The H1 stays the same. Only the end of the intro changed: it now says that inspections feed the loan origination and portfolio monitoring systems.
+
 ![Financial Institutions hero before and after](countit-financial-pages-2026-12/financial-01-hero-before-after.jpg)
 
-### Rewritten section: the field exam layer
+### Rewritten section: the inspection layer
 
-This section explains where VLX fits: the lending software calculates borrowing bases and VLX covers the on-site part. It also holds the new link to the hub.
+This section explains where VLX fits: the lending systems track the loan and VLX covers the on-site part. It also holds the new link to the hub.
 
-![The field exam layer section, with the hub link](countit-financial-pages-2026-12/financial-03-field-exam-layer.jpg)
+![The inspection layer section, with the hub link](countit-financial-pages-2026-12/financial-03-inspection-layer.jpg)
 
 ### Process: from three steps to four
 
-"Dispatch, Inspect, Verify" is now "Request the exam, Capture on site, Validate the evidence, Report to credit". The last step is new.
+"Dispatch, Inspect, Verify" is now "Request the inspection, Capture on site, Validate the evidence, Report to credit". The last step is new.
 
-![The field exam in four steps](countit-financial-pages-2026-12/financial-04-steps.jpg)
+![The process in four steps](countit-financial-pages-2026-12/financial-04-steps.jpg)
 
 ### New section: collateral by asset type
 
@@ -124,7 +126,7 @@ Each card links to the page that covers that asset: COUNTiT, Asset Verification,
 
 ![FAQ about asset based lending software](countit-financial-pages-2026-12/financial-06-faq-asset-based-lending.jpg)
 
-**New:** "What is an ABL field exam?"
+**New:** "What is an ABL field exam?" Field exams stay on the page as one use case among others.
 
 ![FAQ about ABL field exams](countit-financial-pages-2026-12/financial-07-faq-abl-field-exam.jpg)
 
@@ -132,106 +134,50 @@ Each card links to the page that covers that asset: COUNTiT, Asset Verification,
 
 | Before | After |
 |---|---|
-| The Old Way vs. The VLX Way | Paper field exams vs. digital field exams |
+| The Old Way vs. The VLX Way | Paper inspections vs. digital inspections |
 | Why Financial Institutions Need VLX | Where collateral verification breaks down |
-| The VLX Solution | The field exam layer for your asset based lending software |
-| Virtual Field Inspection Software for Financial Institutions (H2, same text as the H1) | Field exam software features for lenders |
-| How Financial Institutions Use VLX | The field exam, step by step |
+| The VLX Solution | The inspection layer for your lending systems |
+| Virtual Field Inspection Software for Financial Institutions (H2, repeated the H1) | Virtual field inspection features for financial institutions |
+| How Financial Institutions Use VLX | How financial institutions use VLX, step by step |
 | Related Use Cases | Related inspections for lenders |
-| Ready to Modernize Your Field Exams? | Run your next field exam in VLX |
+| Ready to Modernize Your Field Exams? | Run your next field inspection in VLX |
 
 ![Comparison section](countit-financial-pages-2026-12/financial-02-comparison.jpg)
 
 ![Closing call to action](countit-financial-pages-2026-12/financial-08-cta.jpg)
 
-The service schema now uses "Field exam software" as its type and the new description. The savings calculator, testimonials and existing FAQ answers did not change.
+The service schema, savings calculator, testimonials and existing FAQ answers did not change. The calculator keeps its original heading, "Calculate Your Field Exam Savings".
 
-## 4. Alternative keywords for Financial Institutions
-
-**"Field exam software" was kept because it was convenient:** it is the keyword in the December 4 proposal and it is already in `dev`. It can be replaced by any option below.
-
-The reason to change it is scope. A field exam is one use case, mainly in asset based lending. The page also covers collateral by asset type, evidence validation, reporting and integrations.
-
-### Options that cover the whole page
-
-| Option | Keyword | What it covers | What Google shows (US) | Fit |
-|---|---|---|---|---|
-| **A (recommended)** | financial services inspection software | Every use case and every type of institution | General inspection software lists. A VLX blog post about asset based lending inspections is already second | Best |
-| B | inspection software for financial institutions | Same scope as A, and matches the URL and page name | Not checked | Very good |
-| C | inspection software for banks | All use cases, but names banks only | Mostly construction draw inspection companies | Good |
-| D | inspection software for lenders | All use cases, but names lenders only | Mostly construction draw and property inspection tools, checked with "lender inspection software" | Good |
-| E | collateral inspection software | The main job of the page, less about reporting and integrations | Collateral and property data companies, checked in September | Medium |
-| F | virtual field inspection software for financial institutions | The keyword before this change. "Virtual" leaves out on-site inspections | Not checked | Medium |
-
-**Search demand:** the keyword tool (Ranki, December 28, 2026) shows no measurable US volume for options A to D. Earlier checks found none for E and F, or for "field exam software". The choice should therefore depend on how well each keyword describes the page, not on expected traffic.
-
-### Ready-to-use copy
-
-| Option | Title | H1 | Meta description |
-|---|---|---|---|
-| A | Financial Services Inspection Software \| VLX (44) | Financial Services Inspection Software for Banks and Lenders (60) | Financial services inspection software for banks and lenders: verify collateral on site with KYPiT checks and tamper-evident evidence. Book a demo. (147) |
-| B | Inspection Software for Financial Institutions \| VLX (52) | Inspection Software for Financial Institutions and Lenders (58) | Inspection software for financial institutions: verify collateral, run field exams and keep tamper-evident evidence with KYPiT checks. Book a demo. (147) |
-| C | Inspection Software for Banks and Lenders \| VLX (47) | Inspection Software for Banks, Lenders and ABL Teams (52) | Inspection software for banks and lenders: verify collateral, run field exams and send tamper-evident reports to your loan systems. Book a demo. (144) |
-| D | Inspection Software for Lenders and Banks \| VLX (47) | Inspection Software for Lenders, Banks and ABL Teams (52) | Inspection software for lenders: verify inventory, equipment, vehicles and property with KYPiT checks and tamper-evident evidence. Book a demo. (143) |
-| E | Collateral Inspection Software for Lenders \| VLX (48) | Collateral Inspection Software for Banks and Lenders (52) | Collateral inspection software for banks and lenders: verify inventory, equipment, vehicles and property with tamper-evident evidence. Book a demo. (147) |
-| F | Virtual Field Inspections for Financial Institutions \| VLX (58) | Virtual Field Inspection Software for Financial Institutions (60) | Virtual field inspection software for financial institutions: KYPiT validation, tamper-evident evidence and API integration for banks. Book a demo. (147) |
-
-### Recommendation
-
-Use **option A** as the main keyword. Keep "field exam" and "collateral inspection" as secondary terms in the sections that already cover them, so no content is lost.
-
-### Overlaps to avoid
-
-- **Option E** is close to the blog post about collateral asset inspections. If it is chosen, that post should link to this page.
-- **Option F** is close to the Remote Inspections page (`/digital-inspections-software/virtual/`).
-
-### Checked and not recommended
-
-| Keyword | US searches per month | Why not |
-|---|---|---|
-| lender inspection | 590 | Most related searches come from tenants asking about apartment inspections |
-| asset based lending software | 90 | Google shows borrowing base systems, and VLX is not one |
-| collateral management software | 20 | A different type of product |
-| loan monitoring software | 10 | A different type of product |
-| bank audit software | 10 | Refers to internal audit and compliance tools |
-
-### What would change
-
-A small pull request would update the title, H1, meta description, social title, first sentence, hero image alt text, features heading, service schema and the hub card label. The sections, FAQs, images and links stay the same.
-
-## 5. Mobile
+## 4. Mobile
 
 ![Both heroes on mobile](countit-financial-pages-2026-12/08-mobile-heroes.jpg)
 
-## 6. Changes on other pages
+## 5. Changes on other pages
 
 | Where | Change |
 |---|---|
-| Hub, `/digital-inspections-software/` | The financial card label changed from "Virtual Field Inspection Software" to "Field Exam Software", to match the page it opens |
 | `/features/` | "CountIt app" is now "COUNTiT app" |
 | Shared service page template | One text block can now contain links. Other pages look the same |
 
-![Hub card with the new label](countit-financial-pages-2026-12/09-hub-card.jpg)
-
 No URLs, redirects or analytics labels changed.
 
-## 7. Decisions
+## 6. Decisions
 
 1. **COUNTiT H1:** the December 4 proposal started with the brand. The new H1 starts with the keyword, following our title and H1 rule.
 2. **"Asset based lending software":** Google shows borrowing base systems for this search, and VLX is not one. The page says that VLX works alongside that software.
 3. **"Collateral validation" heading:** if a separate collateral page is built later, this heading should move there so the two pages do not compete.
-4. **Financial Institutions keyword:** "field exam software" stays for now. It can be changed to one of the options in section 4.
+4. **Financial Institutions keyword:** the original keyword stays. The December 4 proposal suggested "field exam software", but it would limit the page to one use case.
 
-## 8. Checks
+## 7. Checks
 
-- The production build, type check and the repo's SEO checks (internal links, canonical, URL format and SEO signals) pass on the current `dev`.
+- The production build, type check and the repo's SEO checks (internal links, canonical, URL format and SEO signals) pass on the follow-up branch, which is up to date with `dev`.
 - Titles and hub links were confirmed in the built HTML.
-- "Before" images come from vlx.ai and "After" images from the branch, both taken on December 24, 2026.
+- "Before" images come from vlx.ai and "After" images from the branch, taken on December 24 and 28, 2026.
 
-## 9. Next steps
+## 8. Next steps
 
-- [x] Merge the pull request into `dev`
-- [ ] Decide whether to keep "field exam software" or use an option from section 4, ideally before the release
+- [x] Merge pull request #235 into `dev`
+- [ ] Merge the follow-up from `seo/financial-restore-keyword` before the next release
 - [ ] Review both pages on the dev site, on desktop and mobile
 - [ ] After release, check that the Google Play buttons open the COUNTiT listing on vlx.ai
 - [ ] After release, request indexing for both URLs in Search Console
